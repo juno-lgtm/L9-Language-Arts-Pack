@@ -35,10 +35,11 @@ nav a:hover{border-color:var(--acc)}
 <h1>Lesson 9 · The Story behind Eponyms</h1>
 <p>Language Arts Pack 語文練習包 — 數位互動版。每一題都能立即檢查；作答會自動存在這台裝置的瀏覽器裡。</p>
 <div class="score"><div class="bar"><i id="pbar"></i></div><b id="ptxt">0 / 0</b>
-<button class="hb" id="teach" aria-pressed="false">教師模式（顯示答案）</button><button class="hb" id="copy">複製我的作答</button><button class="hb" id="reset">清除紀錄</button></div>
+<button class="hb" id="teach" aria-pressed="false" hidden>教師模式（顯示答案）</button><button class="hb" id="copy">複製我的作答</button><button class="hb" id="reset">清除紀錄</button></div>
+<div class="score" style="margin-top:10px"><button class="hb" id="authBtn">使用 Google 登入</button><span id="authUser" hidden></span><button class="hb" id="authOut" hidden>登出</button><span id="syncNote" style="opacity:.92;font-size:15px">登入後作答進度會自動同步，老師看得到；未登入也能作答，紀錄存在這台裝置。</span></div>
 </div></header>
 <nav><div class="wrap">
-<a href="#p1">1 Crossword</a><a href="#p1b">1B Decode</a><a href="#p2a">2A Sentences</a><a href="#p2b">2B Word Family</a><a href="#p2c">2C Collocations</a><a href="#p2d">2D Phrases</a><a href="#p2e">2E Passage</a><a href="#p2f">2F Multiple Choice</a><a href="#p3">3 Patterns</a><a href="#p4">4 Translation</a><a href="#sub">交作業</a>
+<a href="#teacher" id="navTeacher" hidden>老師版 Teacher</a><a href="#p1">1 Crossword</a><a href="#p1b">1B Decode</a><a href="#p2a">2A Sentences</a><a href="#p2b">2B Word Family</a><a href="#p2c">2C Collocations</a><a href="#p2d">2D Phrases</a><a href="#p2e">2E Passage</a><a href="#p2f">2F Multiple Choice</a><a href="#p3">3 Patterns</a><a href="#p4">4 Translation</a><a href="#sub">交作業</a>
 </div></nav>
 
 <style>
@@ -68,6 +69,51 @@ input.b.n{border-color:var(--bad);color:var(--bad)}
 .base{font-weight:700;color:var(--acc)}
 </style>
 <main class="wrap" id="app">
+<style>
+#teacher{background:var(--card);border:2px solid var(--band);border-radius:14px;padding:18px;margin:22px 0}
+#teacher h2{margin-top:0}
+.tstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.tstat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.tstat b{display:block;font-size:26px;line-height:1.2;color:var(--band)}
+:root[data-theme=dark] .tstat b{color:#ff9aa8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tstat b{color:#ff9aa8}}
+.tstat span{color:var(--mute);font-size:14px}
+.ttools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.ttools select,.ttools input{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px}
+.ttablewrap{overflow-x:auto}
+table.tt{width:100%;border-collapse:collapse;font-size:15px;min-width:760px}
+table.tt td,table.tt th{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+table.tt th{background:var(--bg)}
+table.tt tr.stu{cursor:pointer}
+table.tt tr.stu:hover{background:var(--hi)}
+.tbar{height:9px;border-radius:5px;background:var(--line);overflow:hidden;min-width:90px;margin-top:4px}
+.tbar i{display:block;height:100%;background:var(--ok)}
+.tdetail{white-space:pre-wrap;font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:340px;overflow:auto}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:14px;padding:1px 9px;font-size:13px;margin:1px 2px}
+.tag.warn{border-color:var(--bad);color:var(--bad)}
+.tag.done{border-color:var(--ok);color:var(--ok);font-weight:700}
+</style>
+<section id="teacher" hidden>
+<h2>老師版 Teacher Dashboard</h2>
+<p class="ins">只有老師帳號登入時看得到這一區。學生用 Google 登入後，進度會即時同步到這裡；點任一列可看該生各部分分數與作答內容。交作業表單（Google Sheet）照常運作，不受影響。</p>
+<div class="tstats">
+<div class="tstat"><b id="tCount">0</b><span>已同步學生</span></div>
+<div class="tstat"><b id="tAvg">—</b><span>平均答對率</span></div>
+<div class="tstat"><b id="tDone">0</b><span>已按交作業</span></div>
+<div class="tstat"><b id="tRev">0</b><span>看過答案的人數</span></div>
+</div>
+<div class="ttools">
+<select id="tClass" aria-label="班級篩選"><option value="">全部班級</option><option>高一丁</option><option>高一己</option><option value="__none">未填班級</option></select>
+<input id="tSearch" type="search" placeholder="搜尋姓名／座號／Email" aria-label="搜尋學生">
+<select id="tSort" aria-label="排序"><option value="seat">依班級＋座號</option><option value="active">依最後活動</option><option value="pctAsc">答對率低→高</option><option value="pctDesc">答對率高→低</option></select>
+<button class="btn m" id="tCsv">匯出 CSV</button>
+<button class="btn" id="tTeach" aria-pressed="false">顯示全部答案</button>
+<span class="res" id="tStatus"></span>
+</div>
+<div class="ttablewrap"><table class="tt" id="tTable"></table></div>
+<p class="ins" id="tEmpty" hidden>還沒有學生同步。請學生打開這一頁、按「使用 Google 登入」，作答後就會出現在這裡。</p>
+</section>
+
 
 <style>
 .cwbox{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
@@ -166,13 +212,15 @@ textarea:focus,.btn:focus-visible,.opts button:focus-visible{outline:3px solid v
 </main>
 <div id="toast" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:22px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20"></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 {
 const D = {"meta":{"no":9,"zhNo":"九","title":"The Story behind Eponyms","msg":"MANY WORDS START OUT AS NAMES. OVER TIME, THEY TAKE ON NEW MEANINGS. AS YOU CAN SEE, NO MATTER WHERE A WORD COMES FROM, THERE IS ALWAYS A STORY BEHIND IT.","given":["T","H","W"],"geptLines":25},"clues":{"GENERAL":"adj. true for most people or things; not detailed","DERIVE":"v. to come or develop from something (be ___d from)","FEATURE":"v. to include something as an important part","GOSSIP":"n. talk about other people's private lives","REVEAL":"v. to make a secret known","RELEASE":"v. to make a movie or album available to the public","CHASE":"v. to run after someone to catch them","BRAND":"n. the name of a product made by a company","IMAGE":"n. a picture; also the way the public sees someone","EDITION":"n. one version of a product, as in a limited ___","MODIFY":"v. to change something slightly","DIGITAL":"adj. using computer technology (the ___ age)","COMBINATION":"n. two or more things mixed together","STANDARD":"n. a level of quality (up to ___)","WIDESPREAD":"adj. found or happening in many places","USAGE":"n. the way a word is used","CONSTANTLY":"adv. all the time","ALTERNATIVE":"n. another choice","EXISTENCE":"n. the state of being real (come into ___)","EPONYM":"n. a word that comes from a person's name","PAPARAZZI":"n. photographers who chase famous people","PHOTOSHOP":"v. to change a photo on a computer","PLURAL":"adj. more than one, as in “mice”","SOFTWARE":"n. programs used by a computer"},"levels":{"GENERAL":"Level 2","DERIVE":"Level 5","FEATURE":"Level 2","GOSSIP":"Level 3","REVEAL":"Level 3","RELEASE":"Level 3","CHASE":"Level 2","BRAND":"Level 2","IMAGE":"Level 2","EDITION":"Level 2","MODIFY":"Level 5","DIGITAL":"Level 4","COMBINATION":"Level 4","STANDARD":"Level 2","WIDESPREAD":"Level 5","USAGE":"Level 4","CONSTANTLY":"CEFR B2","ALTERNATIVE":"Level 4","EXISTENCE":"Level 2","EPONYM":"CEFR C2","PAPARAZZI":"CEFR C1","PHOTOSHOP":"CEFR C2","PLURAL":"Level 5","SOFTWARE":"Level 4"},"cw":{"h":18,"w":18,"words":[{"word":"ALTERNATIVE","r":15,"c":0,"d":"A","n":23},{"word":"COMBINATION","r":5,"c":5,"d":"D","n":10},{"word":"WIDESPREAD","r":7,"c":0,"d":"D","n":12},{"word":"CONSTANTLY","r":8,"c":2,"d":"D","n":15},{"word":"STANDARD","r":12,"c":4,"d":"A","n":20},{"word":"FEATURE","r":7,"c":10,"d":"D","n":13},{"word":"RELEASE","r":8,"c":7,"d":"A","n":16},{"word":"SOFTWARE","r":10,"c":7,"d":"A","n":18},{"word":"GENERAL","r":9,"c":14,"d":"D","n":17},{"word":"PHOTOSHOP","r":6,"c":1,"d":"A","n":11},{"word":"EXISTENCE","r":0,"c":13,"d":"D","n":3},{"word":"PAPARAZZI","r":2,"c":5,"d":"A","n":6},{"word":"DERIVE","r":12,"c":8,"d":"D","n":21},{"word":"GOSSIP","r":1,"c":1,"d":"D","n":4},{"word":"DIGITAL","r":4,"c":9,"d":"A","n":9},{"word":"PLURAL","r":3,"c":15,"d":"D","n":7},{"word":"EDITION","r":1,"c":3,"d":"D","n":5},{"word":"REVEAL","r":0,"c":10,"d":"A","n":2},{"word":"IMAGE","r":0,"c":6,"d":"D","n":1},{"word":"CHASE","r":7,"c":13,"d":"A","n":14},{"word":"USAGE","r":3,"c":17,"d":"D","n":8},{"word":"EPONYM","r":17,"c":8,"d":"A","n":24},{"word":"BRAND","r":13,"c":13,"d":"A","n":22},{"word":"MODIFY","r":11,"c":17,"d":"D","n":19}]},"code":{"A":25,"B":8,"C":18,"D":14,"E":26,"F":9,"G":4,"H":16,"I":20,"J":19,"K":24,"L":23,"M":1,"N":22,"O":12,"P":5,"Q":7,"R":21,"S":17,"T":2,"U":11,"V":10,"W":6,"X":3,"Y":15,"Z":13},"set1":{"bank":["brand","chase","edit","eponym","feature","gossip","image","plural","release","reveal","software","widespread"],"items":[["The photographers ___ the actress's car all the way to the airport.","chased","過去式；chase「追逐」。"],["Nike and Adidas are two of the most famous sports ___ in the world.","brands","two of the + 複數名詞 → brands。"],["It took me three hours to ___ this five-minute video for my YouTube channel.","edit","to + VR；edit a video「剪輯影片」。"],["The new superhero movie ___ a cast of talented young actors.","features","feature (v.)「以…為特色、由…主演」；主詞單數現在式。"],["My aunt loves reading magazines full of juicy celebrity ___.","gossip","juicy gossip「八卦」，不可數。"],["After the scandal, the singer worked hard to improve her public ___.","image","public image「公眾形象」。"],["The band will ___ its new album next Friday.","release","will + VR；release an album「發行專輯」。"],["The magician refused to ___ the secret behind his trick.","reveal","reveal a secret「揭露祕密」。"],["You need special ___ to open this type of file.","software","software 不可數。"],["Smartphone use is now ___ even among elementary school students.","widespread","widespread「普遍的」。"]],"unused":"eponym, plural"},"set2":{"bank":["alternative","combine","constant","derive","digital","existence","existing","general","modify","paparazzi","standard","usage"],"items":[["The word “boycott” is ___ from the name of a land agent in Ireland.","derived","be derived from「源自」。"],["If the main road is closed, is there an ___ route to the station?","alternative","an alternative route「替代路線」；冠詞 an 為提示。"],["This new dish ___ Taiwanese and Japanese flavors.","combines","主詞單數現在式 → combines。"],["The ___ noise from the construction site gave me a headache.","constant","修飾名詞 noise → 形容詞 constant。"],["In the ___ age, most people read the news on their phones.","digital","the digital age「數位時代」。"],["After users complained, the designers decided to ___ the app's design.","modify","decide to + VR → modify。"],["Your essay is not up to ___; please rewrite it.","standard","up to standard「達到標準」。"],["The ___ of “photoshop” as a verb is now very common.","usage","the usage of a word「字的用法」。"],["Smartphones as we know them have been in ___ for only about twenty years.","existence","be in existence「存在」。"],["Instead of building a new stadium, the city decided to repair the ___ one.","existing","the existing one「現有的」。"]],"unused":"general, paparazzi"},"family":[["derive","Adding “-er” to “teach” to make “teacher” is an example of ___.","derivation","derivation「衍生（構詞法）」，名詞。"],["edit","This is a limited ___ of the famous sneakers; only 500 pairs were made.","edition","a limited edition「限量版」。"],["modify","The engineers made a few ___ to the design.","modifications","make modifications「做修改」；a few + 複數。"],["digital","The old family photos were ___ restored by an expert.","digitally","修飾動詞 restored → 副詞 digitally。"],["combine","The ___ of rice and beans makes a healthy meal.","combination","the combination of「…的組合」。"],["combine","___ with regular exercise, a good diet can keep you healthy.","Combined","combined with「與…結合」；句首大寫。"],["constant","Celebrities are ___ followed by the paparazzi.","constantly","修飾 followed → 副詞 constantly。"],["exist","Dinosaurs died out long before humans came into ___.","existence","come into existence「出現、誕生」。"],["exist","The ___ rules are too old; we need new ones.","existing","existing「現存的」，形容詞。"],["use","The ___ of the word “gossip” has changed over time.","usage","the usage of a word。"],["general","In ___, teenagers spend more time online than adults do.","general","in general「一般來說」。"],["face","Babies can recognize their mothers' ___ features.","facial","facial features「五官、臉部特徵」。"]],"colloc":[["___ general, people remember stories better than facts.",["In"],"In general「一般而言」；句首大寫。"],["The word “sandwich” is derived ___ the name of an English earl.",["from"],"be derived from。"],["Some photographers sell ___ gossip about celebrities to magazines.",["juicy"],"juicy gossip「勁爆八卦」。"],["These ___-edition sneakers sold out in five minutes.",["limited"],"limited-edition「限量版的」。"],["Because of the rain, we had to make a few ___ to our plan.",["modifications"],"make a modification / modifications。"],["___ the digital age, information spreads faster than ever.",["In"],"in the digital age。"],["Hard work combined ___ good luck helped him succeed.",["with"],"combined with。"],["The food at that restaurant is not ___ to standard.",["up"],"up to standard「合乎標準」。"],["Instead of seeing a doctor, some people try alternative ___, such as herbal tea.",["medicine"],"alternative medicine「另類療法」。"],["The word “selfie” came ___ existence in the early 2000s.",["into"],"come into existence。"],["Social media plays an important ___ in how new words spread.",["role"],"play an important role in「在…扮演重要角色」。"],["The company's name became a verb. ___ this case, a brand name turned into an everyday word.",["In"],"in this case「在這個例子中」。"],["___ time, the meaning of “nice” changed from “foolish” to “kind.”",["Over"],"over time「隨著時間」。"],["Do you know the story ___ the word “boycott”?",["behind"],"the story behind「…背後的故事」。"]],"phrases":{"bank":["as you can see","have no alternative but to","in the beginning","later on","refer to","start out as","take on","think up"],"items":[["Photoshop ___ a small program written by two brothers.","started out as","過去式；start out as「起初是…」。"],["Over time, the word “cardigan” ___ a new meaning.","took on","過去式；take on a meaning「呈現（新意義）」。"],["Let's learn the new words now; we'll have a quiz ___.","later on","later on「稍後」。"],["___, the club had only three members, but now it has thirty.","In the beginning","句首大寫；與 now 對比。"],["Who ___ the idea of holding a TEDx event at our school?","thought up","過去式；think up「想出」。"],["In English, “Achilles' heel” ___ a person's weak point.","refers to","主詞單數現在式 → refers to。"],["The bridge was closed, so we ___ take the long way home.","had no alternative but to","過去式；have no alternative but to + VR「別無選擇只好」。"],["The chart shows the results of our survey. ___, most students prefer online shopping.","As you can see","句首大寫；引出圖表結論。"],["Many famous companies ___ tiny businesses in garages.","started out as","過去式。"],["As team leader, you will have to ___ more responsibility.","take on","take on responsibility「承擔責任」。"],["___, I didn't like spicy food, but now I love it.","In the beginning","與 now 對比。"],["Mia felt sick in the morning, but ___ in the day she felt much better.","later on","later on in the day。"],["Last week, the students ___ a funny name for their class pet.","thought up","Last week → 過去式。"],["When we say “the paparazzi,” we ___ photographers who chase celebrities.","refer to","we + refer to。"],["When the typhoon hit, the hikers ___ wait in the cabin until help arrived.","had no alternative but to","過去式。"],["The dictionary now lists “photoshop” as a verb. ___, a brand name can become an everyday word.","As you can see","由前句例子得出結論。"]]},"cloze":{"title":"The Story behind “Photoshop”","bank":["brand","chase","combine","constantly","digitally","edit","existence","gossip","image","modify","over time","plural","refer to","release","software","start out as","take on","usage","widespread"],"paras":[["Some words ",["start out as"]," company names. A good example is Photoshop. In the beginning, it was just a small ",["software"]," program created by two brothers, Thomas and John Knoll. Adobe ",["released"]," it in 1990, and it quickly became one of the most popular tools for ",["editing"]," photos."],["As more and more people used it, the word began to ",["take on"]," a new meaning. Today, to “photoshop” a picture means to ",["modify"]," it ",["digitally"],", even if you use a different app. In this case, a ",["brand"]," name has become a common verb. This ",["usage"]," is now so ",["widespread"]," that you can find it in most dictionaries."],["Not everyone is happy about this. Celebrities ",["constantly"]," complain that magazines photoshop their ",["images"]," to make them look thinner or younger. Many readers now ",["refer to"]," such photos as “fake.”"],["",["Over time"],", other brand names have followed the same path. Words like “google” first came into ",["existence"]," as company names. As you can see, the story of a word often ",["combines"]," history, technology, and culture."]],"notes":["(1) start out as「起初是」。","(2) a software program「軟體程式」。","(3) 過去式 → released。","(4) tools for + V-ing → editing。","(5) begin to + VR → take on a new meaning。","(6) to + VR → modify。","(7) 修飾動詞 → digitally。","(8) a brand name「品牌名稱」。","(9) This usage「這種用法」。","(10) so + adj. + that → widespread。","(11) 頻率副詞 → constantly。","(12) their + 複數 → images。","(13) refer to A as B「把 A 稱為 B」。","(14) 句首 → Over time。","(15) come into existence。","(16) 主詞單數現在式 → combines。 未用選項：chase, gossip, plural。"]},"mc":[["The band will ___ its new album next month, and fans can't wait.",["reveal","release","chase","modify"],1,"release an album「發行專輯」。"],["The singer refused to ___ the name of her new boyfriend to reporters.",["release","combine","derive","reveal"],3,"reveal a name「透露名字」。"],["A group of ___ waited outside the hotel to take photos of the movie star.",["paparazzi","eponyms","plurals","editions"],0,"paparazzi「狗仔隊」。"],["“Boycott” is an ___, a word that comes from a person's name.",["image","usage","eponym","edition"],2,"eponym「名祖詞（源自人名的字）」。"],["“Mice” is the ___ form of “mouse.”",["digital","general","plural","existing"],2,"plural form「複數形」。"],["The ___ of the word “selfie” spread quickly on social media.",["usage","gossip","brand","feature"],0,"the usage of a word。"],["Many children have the same ___ features as their parents, such as the shape of the nose.",["social","natural","digital","facial"],3,"facial features。"],["Today, “Achilles' heel” is used to ___ a person's weak point.",["derive","describe","release","chase"],1,"be used to describe「被用來描述」。"],["The museum sells ___-edition postcards that you can't buy anywhere else.",["limited","general","constant","existing"],0,"limited-edition。"],["Wearing masks became ___ in Taiwan during the pandemic.",["alternative","plural","widespread","facial"],2,"widespread「普遍的」。"],["Kevin ___ removed the people in the background of the photo with an app.",["generally","digitally","constantly","originally"],1,"用 app 移除 → digitally。"],["The new phone ___ a larger screen and a better camera.",["derives","reveals","chases","features"],3,"feature (v.)「以…為特色」。"],["The two brothers ___ a simple name for their program: Photoshop.",["gave up","showed up","grew up","thought up"],3,"think up「想出」。"]],"patterns":[{"no":1,"title":"It is said / believed / reported / rumored that + S + V...","zh":"據說／一般認為／據報導／謠傳…","structure":["It is said / believed / reported / rumored that + S + V...","= People say / believe / report / rumor that + S + V..."],"points":["用虛主詞 It 搭配被動語態，不必說出「誰說的」，語氣客觀，常用於傳說、新聞與傳聞。","said 傳說、一般說法；believed 一般認為；reported 新聞報導；rumored 未經證實的謠言。","時態：報導是過去發生的 → It was reported that...。"],"examples":["__It is said that__ Achilles’ only weak spot was his heel.","__It was reported that__ the paparazzi chased the actress for miles.","__It is rumored that__ the band will release a new album next month."],"practices":[{"type":"rewrite","label":"Rewrite 改寫","instr":["Rewrite each sentence using It is / was said / believed / reported / rumored that....","用 It is / was said / believed / reported / rumored that... 改寫句子。"],"items":[["People say that the cardigan was named after a British army officer.","It is said that the cardigan was named after a British army officer.","People say → It is said。"],["Many people believe that the word “boycott” came from a man's name.","It is believed that the word “boycott” came from a man's name.","believe → It is believed。"],["The newspaper reported that the singer canceled her concert.","It was reported that the singer canceled her concert.","reported 為過去 → It was reported。"],["Students are spreading a rumor that the school will cancel the final exam.","It is rumored that the school will cancel the final exam.","rumor → It is rumored。"]]},{"type":"fill","label":"Fill in the blanks 填空","instr":["Fill in each blank with said, believed, reported, or rumored. Use each word once.","填入 said, believed, reported 或 rumored，每字用一次。"],"items":[["It is ___ that the new phone will come out in March, but the company hasn't confirmed it.",["rumored"],"尚未證實 → rumored。"],["According to the evening news, it was ___ that over 500 people took part in the protest.",["reported"],"新聞 → reported。"],["Scientists have studied this for years, and it is widely ___ that sleep helps memory.",["believed"],"科學界普遍認為 → believed。"],["As the old Greek story goes, it is ___ that Achilles' mother dipped him into a magic river.",["said"],"傳說故事 → said。"]]},{"type":"trans","label":"Translation 翻譯","items":[["據說「三明治」這個字源自一位英國伯爵的名字。","It is said that the word “sandwich” was derived from the name of a British earl.","be derived from。"],["據傳那位歌手下個月要發行新專輯。","It is rumored that the singer will release a new album next month.","rumored + 未來 will。"]]}]},{"no":2,"title":"No matter + who / what / when / where / how..., S + V...","zh":"無論…","structure":["No matter + who / what / when / where / how + S + V..., S + V...","No matter how + adj. / adv. + S + V..., S + V..."],"points":["表讓步「無論…都…」；子句可放句首（加逗號）或句尾。","No matter how 後面緊接形容詞或副詞：No matter how hard he tried...（✗ No matter how he tried hard）。","表未來時，No matter 子句用現在式：No matter what happens, ...。"],"examples":["__No matter where__ the actress goes, the paparazzi follow her.","__No matter how__ hard he tried, Achilles couldn’t protect his heel.","__No matter what__ people say, I will keep editing my videos."],"practices":[{"type":"fill","label":"Fill in the blanks 填空","instr":["Fill in each blank with who, what, when, where, or how.","填入 who, what, when, where 或 how。"],"items":[["No matter ___ famous you are, you can't hide from the paparazzi forever.",["how"],"how + adj.。"],["No matter ___ you go in Taiwan, you can find a convenience store.",["where"],"地點 → where。"],["No matter ___ you call me, I'll answer the phone.",["when"],"時間 → when。"],["No matter ___ you are, rules are rules.",["who"],"人 → who。"],["No matter ___ happens, don't give up.",["what"],"事物（作主詞）→ what。"]]},{"type":"rewrite","label":"Rewrite 改寫","instr":["Rewrite each sentence using No matter....","用 No matter... 改寫句子。"],"items":[["It doesn't matter what people say; I will keep posting my videos.","No matter what people say, I will keep posting my videos.","It doesn't matter what... → No matter what...。"],["It doesn't matter how often she changes her hairstyle; fans still recognize her.","No matter how often she changes her hairstyle, fans still recognize her.","how + adv. often。"],["It doesn't matter where a word comes from; it can become part of English.","No matter where a word comes from, it can become part of English.","where。"]]},{"type":"trans","label":"Translation 翻譯","items":[["無論你用什麼軟體修圖，照片都應該看起來自然。","No matter what software you use to edit photos, they should look natural.","what + N。"],["無論那位明星去哪裡，狗仔隊都會跟著她。","No matter where the star goes, the paparazzi follow her.","paparazzi 為複數 → follow。"]]}]},{"no":3,"title":"too + adj. / adv. + (for + O) + to VR","zh":"太…而不能…","structure":["S + be + too + adj. + (for + O) + to VR","= S + be + so + adj. + that + S + can't / couldn't + VR"],"points":["too... to 本身含否定意味，不可再加 not：✗ too tired not to go。","for + 人 說明不定詞的動作者：too expensive for me to buy。","若句子主詞就是不定詞的受詞，句尾不可再加代名詞：The box is too heavy to carry.（✗ carry it）","too 不可接 that 子句：✗ too tired that...（要用 so... that）。"],"examples":["The old photo was __too__ blurry __to__ use.","The limited-edition sneakers were __too__ expensive __for me to__ buy.","The actress ran __too__ fast __for__ the paparazzi __to__ catch."],"practices":[{"type":"rewrite","label":"Rewrite 改寫","instr":["Rewrite each sentence using too... to.","用 too... to 改寫句子。"],"items":[["The gossip was so shocking that nobody could believe it.","The gossip was too shocking (for anyone) to believe.","句尾不加 it。"],["The limited-edition sneakers were so expensive that I couldn't buy them.","The limited-edition sneakers were too expensive for me to buy.","for me；不加 them。"],["Tom was so tired that he couldn't finish editing his video.","Tom was too tired to finish editing his video.","主詞相同，不需 for + O。"],["The word is so new that it isn't in the dictionary yet.","The word is too new to be in the dictionary yet.","to be + 地點。"]]},{"type":"error","label":"Error correction 改錯","instr":["Each sentence has ONE error. Correct it.","每句有一個錯誤，請訂正。"],"items":[["The question is too difficult for me to answer it.","answer it → answer","主詞即受詞，刪除 it。"],["The software is too complicated that I can't use it.","too → so","too 不接 that 子句；或改為 too complicated for me to use。"]]},{"type":"trans","label":"Translation 翻譯","items":[["這張照片太模糊了，不能用。","This photo is too blurry to use.","句尾不加 it。"],["那個限量版背包太貴了，我買不起。","That limited-edition backpack is too expensive for me to buy.","for me to buy。"]]}]},{"no":4,"title":"N-based / N-V-ing (compound adjectives)","zh":"名詞＋過去分詞／現在分詞構成的複合形容詞","structure":["N-based + N　= N + based on + N　例：a product-based name","N-V-ing + N　= N + that + V(s) + N　例：image-editing software"],"points":["用連字號連接，放在名詞前當形容詞。","N-based「以…為基礎的」：a plant-based diet = a diet based on plants。","N-V-ing「做某事的」（主動）：image-editing software = software that edits images；複合字中的名詞用單數（✗ images-editing）。","其他常見例子：eye-opening, English-speaking, time-consuming, heartbreaking。"],"examples":["Photoshop is an __image-editing__ program.","Many restaurants in Taiwan now offer __plant-based__ meals.","Learning about eponyms was an __eye-opening__ experience."],"practices":[{"type":"rewrite","label":"Rewrite 改寫","instr":["Rewrite each phrase using a compound adjective.","將片語改寫為複合形容詞。"],"items":[["software that edits images","image-editing software","N-V-ing；image 用單數。"],["a diet based on plants","a plant-based diet","N-based。"],["a movie based on facts","a fact-based movie","fact 用單數。"],["a talk that opens your eyes","an eye-opening talk","冠詞 an（eye 母音開頭）。"],["a country where people speak English","an English-speaking country","English-speaking。"]]},{"type":"fill","label":"Fill in the blanks 填空","instr":["Use the words in parentheses to form a compound adjective.","用括號內的字組成複合形容詞。"],"items":[["Editing videos is a fun but ___ (time / consume) hobby.",["time-consuming"],"耗時的。"],["The ending of the movie was so ___ (heart / break) that everyone cried.",["heartbreaking"],"heartbreaking 已合為一字。"],["Our school uses a ___ (game / base) app to teach vocabulary.",["game-based"],"以遊戲為基礎的。"]]},{"type":"trans","label":"Translation 翻譯","items":[["這是一個以電玩為基礎的英文課程。","This is a video-game-based English course.","N-based。"],["修圖軟體讓每個人都能修改自己的照片。","Image-editing software lets everyone modify their own photos.","let + O + VR。"]]}]},{"no":5,"title":"be used to + VR","zh":"被用來…","structure":["S（物）+ be used to + VR...","= People use + S + to VR...  ／  S + be used for + N / V-ing"],"points":["被動語態，表示「某物被用來做…」，to 是不定詞，後接原形動詞。","注意區分：be used to + V-ing / N「習慣於」（此處 to 為介系詞），與本句型不同。","時態由 be 動詞表現：were used to light the streets（過去）。"],"examples":["The word “photoshop” __is used to describe__ any edited photo.","In the old days, torches __were used to light__ the streets.","“Achilles’ heel” __is used to refer to__ a person’s weak point."],"practices":[{"type":"rewrite","label":"Rewrite 改寫","instr":["Rewrite each sentence using be used to + VR.","用 be used to + VR 改寫句子。"],"items":[["People use the word “boycott” to describe a refusal to buy something.","The word “boycott” is used to describe a refusal to buy something.","People use X to VR → X is used to VR。"],["Photographers use long lenses to take pictures from far away.","Long lenses are used to take pictures from far away.","複數 → are used。"],["In the old days, people used torches to light the streets.","In the old days, torches were used to light the streets.","過去 → were used。"],["Some doctors use alternative medicine to treat pain.","Alternative medicine is used to treat pain (by some doctors).","不可數 → is used。"]]},{"type":"fill","label":"Word forms 字形變化","instr":["Write the correct form of the word in parentheses.","寫出括號內單字的正確形式。"],"items":[["The term “Achilles' heel” is used to ___ (describe) a person's weak point.",["describe"],"be used to + VR。"],["Cardigans were first used to ___ (keep) soldiers warm.",["keep"],"be used to + VR。"],["These old photos are ___ (use) to show what the town looked like 100 years ago.",["used"],"被動 are used。"]]},{"type":"trans","label":"Translation 翻譯","items":[["這個軟體被用來修改照片。","This software is used to modify photos.","be used to + VR。"],["「狗仔隊」這個詞被用來指那些追逐名人的攝影師。","The word “paparazzi” is used to refer to photographers who chase celebrities.","refer to + N。"]]}]}],"gept":{"zh":"你知道「cardigan（開襟毛衣）」這個字背後的故事嗎？據說它源自一位英國軍官的名字。一開始，它只是士兵們用來保暖的衣服。隨著時間過去，這個字有了新的意義，現在被用來指任何前面有扣子的毛衣。無論一個字從哪裡來，它背後都可能有一個有趣的故事。","model":"Do you know __the story behind__ the word “cardigan”? __It is said that__ it __was derived from__ the name of a British army officer. __In the beginning__, it was just a piece of clothing (that) soldiers wore to keep warm. __Over time__, the word __took on__ a new meaning, and now it __is used to refer to__ any sweater with buttons down the front. __No matter where__ a word comes from, there may be an interesting story behind it.","rows":[["你知道「cardigan」這個字背後的故事嗎？","Do you know the story behind the word “cardigan”?","the story behind。"],["據說它源自一位英國軍官的名字。","It is said that it was derived from the name of a British army officer.","It is said that；be derived from。"],["一開始，它只是士兵們用來保暖的衣服。","In the beginning, it was just a piece of clothing (that) soldiers wore to keep warm.","In the beginning；clothing 不可數 → a piece of clothing。"],["隨著時間過去，這個字有了新的意義，","Over time, the word took on a new meaning,","Over time；take on a new meaning。"],["現在被用來指任何前面有扣子的毛衣。","and now it is used to refer to any sweater with buttons down the front.","be used to + VR；refer to。"],["無論一個字從哪裡來，它背後都可能有一個有趣的故事。","No matter where a word comes from, there may be an interesting story behind it.","No matter where + S + V。"]],"rubric":[["5","內容完整，句型與用字正確自然，僅有極少拼字或標點錯誤。"],["4","內容完整，句型與用字大致正確，有少許錯誤但不影響理解。"],["3","內容大致完整，有部分文法或用字錯誤，略影響理解。"],["2","內容不完整或錯誤較多，影響理解。"],["1","僅能譯出零星片段，錯誤多，難以理解。"],["0","未作答或內容與題目無關。"]]}};
-const TEACHER = false;
 const KEY = "l9-lap-v1";
 let S = {}; try { S = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (window.__l9sync) window.__l9sync(); };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm = s => String(s || "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").replace(/[.\s]+$/,"").trim();
 const $ = id => document.getElementById(id);
@@ -349,7 +397,8 @@ function prog() {
   tot -= D.meta.given.length + (26 - new Set(D.meta.msg.replace(/[^A-Z]/g, "")).size);
   $("pbar").style.width = Math.min(100, ok / tot * 100) + "%"; $("ptxt").textContent = `已答對 ${ok} / ${tot}`;
 }
-if (!TEACHER) $("teach").remove(); else $("teach").onclick = e => { const on = document.body.classList.toggle("teach"); e.currentTarget.setAttribute("aria-pressed", on); mcPaint(); };
+function setTeachMode(on) { document.body.classList.toggle("teach", on); $("teach").setAttribute("aria-pressed", on); const tt = $("tTeach"); if (tt) tt.setAttribute("aria-pressed", on); mcPaint(); }
+$("teach").onclick = () => setTeachMode(!document.body.classList.contains("teach"));
 $("reset").onclick = e => { const b = e.currentTarget; if (b.dataset.sure) { S = {}; save(); location.reload(); } else { b.dataset.sure = 1; b.textContent = "再按一次確認"; setTimeout(() => { delete b.dataset.sure; b.textContent = "清除紀錄"; }, 3000); } };
 $("copy").onclick = async () => {
   const out = []; SECT.forEach(s => s.items.forEach((it, i) => it.a.forEach((_, k) => { const v = S[`${s.key}-${i}-${k}`]; if (v) out.push(`${s.key} ${i + 1}: ${v}`); })));
@@ -401,8 +450,150 @@ function SUBMIT_DATA() {
   }
   f.forEach(k => { const el = document.getElementById(k); el.addEventListener("input", build); el.addEventListener("change", build); });
   ["focus", "mouseenter", "touchstart"].forEach(ev => document.getElementById("sGo").addEventListener(ev, build, { passive: true }));
+  document.getElementById("sGo").addEventListener("click", () => { if (!S.submittedAt) { S.submittedAt = Date.now(); save(); } });
   build(); setInterval(build, 4000);
 }
+/* ---------- Firebase login + teacher dashboard (free Spark project) ---------- */
+const TEACHER_EMAIL = "juno@cmsh.cyc.edu.tw";
+const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyA8UwMOBJ0Auk1aMgc48YoSZzbx_QjkE5Q",
+    authDomain: "lesson-8-ban-doh-digital-quiz.firebaseapp.com",
+    projectId: "lesson-8-ban-doh-digital-quiz",
+    storageBucket: "lesson-8-ban-doh-digital-quiz.firebasestorage.app",
+    messagingSenderId: "445498524782",
+    appId: "1:445498524782:web:714a8273d741e6a3a7927f",
+    measurementId: "G-R9ML0TMW90"
+  };
+const PART_LABEL = { cw: "Crossword", cr: "Decode", set1: "2A-1", set2: "2A-2", fam: "2B", col: "2C", phr: "2D", clz: "2E", mc: "2F" };
+const partName = k => PART_LABEL[k] || (/^p\d/.test(k) ? "句型" + (+k[1] + 1) + (k.includes("q") ? "-" + (+k.split("q")[1] + 1) : "") : k);
+let fbAuth = null, fbDb = null, curUser = null, isTeacher = false, syncTimer = null, unsubDash = null, tdRows = [], openUid = null;
+const serverTs = () => { try { return firebase.firestore.FieldValue.serverTimestamp(); } catch (e) { return new Date(); } };
+function overall() {
+  const keys = ["cw", "cr", ...SECT.map(s => s.key), "mc"]; let ok = 0;
+  keys.forEach(k => { const sc = S["score-" + k]; if (sc) ok += sc[0]; });
+  let tot = CW.words.length + new Set(Object.values(D.code)).size + SECT.reduce((a, s) => a + s.items.reduce((b, it) => b + it.a.length, 0), 0) + D.mc.length;
+  tot -= D.meta.given.length + (26 - new Set(D.meta.msg.replace(/[^A-Z]/g, "")).size);
+  return { ok, tot, pct: tot ? Math.round(ok / tot * 100) : 0 };
+}
+function collectPayload() {
+  const parts = {}, first = {};
+  ["cw", "cr", ...SECT.map(s => s.key), "mc"].forEach(k => {
+    if (S["score-" + k]) parts[k] = S["score-" + k];
+    if (S["first-" + k]) first[k] = S["first-" + k];
+  });
+  const ov = overall(); let sub = { score: "", answers: "" };
+  try { sub = SUBMIT_DATA(); } catch (e) {}
+  return {
+    pack: "L9-Language-Arts-Pack",
+    displayName: curUser.displayName || "", email: curUser.email || "",
+    studentName: ($("sName").value || "").trim(), classLabel: ($("sClass").value || "").trim(), seat: ($("sNo").value || "").trim(),
+    overallOk: ov.ok, overallTot: ov.tot, overallPct: ov.pct,
+    parts, first, revealed: Object.keys(S.rev || {}),
+    selfScore: S.self != null ? S.self : null,
+    submittedAt: S.submittedAt ? new Date(S.submittedAt) : null,
+    scoreText: sub.score.slice(0, 2000), answersText: sub.answers.slice(0, 8000),
+    startedAt: S.t0 ? new Date(S.t0) : null, lastActive: serverTs()
+  };
+}
+function syncNow() {
+  if (!fbDb || !curUser || isTeacher) return;
+  fbDb.collection("l9PackProgress").doc(curUser.uid).set(collectPayload(), { merge: true })
+    .then(() => { $("syncNote").textContent = "已登入，進度已同步給老師 ✓"; })
+    .catch(e => { $("syncNote").textContent = (e && e.code === "permission-denied")
+      ? "已登入，但同步暫停：老師需在 Firebase 加上 l9PackProgress 規則（見 README）。作答仍存在這台裝置，交作業照常。"
+      : "已登入，同步暫時失敗，作答仍存在這台裝置。"; });
+}
+window.__l9sync = () => { if (!curUser || isTeacher) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 4000); };
+["sClass", "sNo", "sName"].forEach(id => $(id).addEventListener("input", () => window.__l9sync()));
+
+function fmtTs(ts) { if (!ts) return "—"; try { const d = ts.toDate ? ts.toDate() : new Date(ts); return d.toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }); } catch (e) { return "—"; } }
+function tdFiltered() {
+  const cls = $("tClass").value, q = $("tSearch").value.trim().toLowerCase(), sort = $("tSort").value;
+  let rows = tdRows.filter(r => {
+    if (cls === "__none" && r.classLabel) return false;
+    if (cls && cls !== "__none" && r.classLabel !== cls) return false;
+    if (q && !((r.studentName || "") + (r.displayName || "") + (r.seat || "") + (r.email || "")).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const seatN = r => parseInt(r.seat, 10) || 999;
+  if (sort === "seat") rows.sort((a, b) => (a.classLabel || "").localeCompare(b.classLabel || "", "zh-Hant") || seatN(a) - seatN(b));
+  else if (sort === "pctAsc") rows.sort((a, b) => (a.overallPct || 0) - (b.overallPct || 0));
+  else if (sort === "pctDesc") rows.sort((a, b) => (b.overallPct || 0) - (a.overallPct || 0));
+  else rows.sort((a, b) => ((b.lastActive && b.lastActive.toMillis ? b.lastActive.toMillis() : 0) - (a.lastActive && a.lastActive.toMillis ? a.lastActive.toMillis() : 0)));
+  return rows;
+}
+function renderDash() {
+  const rows = tdFiltered();
+  $("tCount").textContent = tdRows.length;
+  $("tAvg").textContent = tdRows.length ? Math.round(tdRows.reduce((a, r) => a + (r.overallPct || 0), 0) / tdRows.length) + "%" : "—";
+  $("tDone").textContent = tdRows.filter(r => r.submittedAt).length;
+  $("tRev").textContent = tdRows.filter(r => (r.revealed || []).length).length;
+  $("tEmpty").hidden = tdRows.length > 0;
+  $("tStatus").textContent = rows.length === tdRows.length ? "" : `顯示 ${rows.length} / ${tdRows.length} 人`;
+  const head = "<tr><th>班級</th><th>座號</th><th>姓名</th><th>答對率</th><th>各部分</th><th>看過答案</th><th>交作業</th><th>最後活動</th></tr>";
+  $("tTable").innerHTML = head + rows.map(r => {
+    const parts = Object.keys(r.parts || {}).map(k => `<span class="tag">${esc(partName(k))} ${r.parts[k][0]}/${r.parts[k][1]}</span>`).join("");
+    const rev = (r.revealed || []).length ? `<span class="tag warn">${(r.revealed || []).map(k => esc(partName(k))).join("、")}</span>` : "無";
+    const detail = openUid === r.uid ? `<tr><td colspan="8"><div class="tdetail">${esc((r.studentName || r.displayName || "") + "（" + (r.email || "") + "）\n" + (r.scoreText || "") + "\n\n" + (r.answersText || "（尚無作答內容）"))}</div></td></tr>` : "";
+    return `<tr class="stu" data-uid="${esc(r.uid)}"><td>${esc(r.classLabel || "未填")}</td><td>${esc(r.seat || "—")}</td><td><b>${esc(r.studentName || r.displayName || "—")}</b><br><small>${esc(r.email || "")}</small></td><td><b>${r.overallPct || 0}%</b>（${r.overallOk || 0}/${r.overallTot || 0}）<div class="tbar"><i style="width:${Math.min(100, r.overallPct || 0)}%"></i></div></td><td>${parts || "尚未檢查"}</td><td>${rev}</td><td>${r.submittedAt ? '<span class="tag done">已交</span>' : "未交"}</td><td>${fmtTs(r.lastActive)}</td></tr>` + detail;
+  }).join("");
+}
+function startDash() {
+  if (!fbDb || unsubDash) return;
+  $("tStatus").textContent = "載入中…";
+  unsubDash = fbDb.collection("l9PackProgress").orderBy("lastActive", "desc").limit(200).onSnapshot(snap => {
+    tdRows = []; snap.forEach(d => tdRows.push(Object.assign({ uid: d.id }, d.data())));
+    renderDash();
+  }, e => { $("tStatus").textContent = (e && e.code === "permission-denied")
+    ? "讀不到學生進度：請在 Firebase Console → Firestore → Rules 加上 l9PackProgress 規則（見 README）。"
+    : "讀不到學生進度：" + e.message; });
+}
+function exportCSV() {
+  const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  const partKeys = ["cw", "cr", ...SECT.map(s => s.key), "mc"];
+  const head = ["班級", "座號", "姓名", "Email", "答對率%", "答對", "總題數", ...partKeys.map(partName), "看過答案", "GEPT自評", "已交作業", "最後活動"];
+  const lines = [head.map(q).join(",")].concat(tdFiltered().map(r => [
+    r.classLabel || "", r.seat || "", r.studentName || r.displayName || "", r.email || "", r.overallPct || 0, r.overallOk || 0, r.overallTot || 0,
+    ...partKeys.map(k => (r.parts && r.parts[k]) ? r.parts[k][0] + "/" + r.parts[k][1] : ""),
+    (r.revealed || []).map(partName).join("、"), r.selfScore != null ? r.selfScore : "", r.submittedAt ? "已交" : "未交", fmtTs(r.lastActive)
+  ].map(q).join(",")));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  a.download = "L9-Language-Arts-Pack-進度.csv"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$("tTable").addEventListener("click", e => { const tr = e.target.closest("tr.stu"); if (!tr) return; openUid = openUid === tr.dataset.uid ? null : tr.dataset.uid; renderDash(); });
+["tClass", "tSearch", "tSort"].forEach(id => $(id).addEventListener("input", renderDash));
+$("tCsv").onclick = exportCSV;
+$("tTeach").onclick = () => setTeachMode(!document.body.classList.contains("teach"));
+
+function initAuth() {
+  if (typeof firebase === "undefined" || !firebase.auth) { $("syncNote").textContent = "登入暫時無法使用（離線或被擋），作答仍存在這台裝置。"; $("authBtn").disabled = true; return; }
+  try { if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG); fbAuth = firebase.auth(); fbDb = firebase.firestore(); }
+  catch (e) { $("syncNote").textContent = "登入初始化失敗，作答仍存在這台裝置。"; return; }
+  $("authBtn").onclick = () => fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider())
+    .catch(e => { $("syncNote").textContent = "登入失敗：" + e.message; });
+  $("authOut").onclick = () => fbAuth.signOut();
+  fbAuth.onAuthStateChanged(u => {
+    curUser = u || null; isTeacher = !!(u && u.email === TEACHER_EMAIL);
+    $("authBtn").hidden = !!u; $("authOut").hidden = !u; $("authUser").hidden = !u;
+    $("teach").hidden = !isTeacher; $("navTeacher").hidden = !isTeacher; $("teacher").hidden = !isTeacher;
+    if (!isTeacher) { setTeachMode(false); if (unsubDash) { unsubDash(); unsubDash = null; tdRows = []; } }
+    if (u) {
+      $("authUser").textContent = "已登入：" + (u.displayName || u.email) + (isTeacher ? "（老師）" : "");
+      if (isTeacher) { $("syncNote").textContent = "老師模式：下方「老師版」即時顯示學生進度。"; startDash(); }
+      else {
+        $("syncNote").textContent = "已登入，進度會自動同步給老師。";
+        if (!$("sName").value.trim() && u.displayName) { $("sName").value = u.displayName; $("sName").dispatchEvent(new Event("input")); }
+        syncNow();
+      }
+    } else {
+      $("syncNote").textContent = "登入後作答進度會自動同步，老師看得到；未登入也能作答，紀錄存在這台裝置。";
+    }
+  });
+}
+initAuth();
+
 }
 </script>
 </body>
