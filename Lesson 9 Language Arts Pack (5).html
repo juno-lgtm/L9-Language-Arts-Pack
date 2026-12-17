@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 9 Language Arts Pack</title>
+<meta name="claude:search" content="A digital, interactive language arts handout for a senior-high English lesson about eponyms (words that come from people's names). Students solve a clickable crossword, decode a number cipher, fill in vocabulary and collocation blanks with instant checking, answer multiple-choice items, practise five sentence patterns and write a GEPT-style translation with a model answer. Works like an online workbook with score tracking.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121116);--card:light-dark(#f7f4f3,#1d1b22);--ink:light-dark(#1b1a1f,#ecebf1);--mute:light-dark(#615d68,#a7a3b0);--band:light-dark(#7a1f2b,#4d121b);--acc:light-dark(#1f5fd1,#8db4ff);--ok:light-dark(#157347,#5ad39a);--bad:light-dark(#c0362c,#ff8a7f);--line:light-dark(#e2dcda,#33303a);--hi:light-dark(#fff3b0,#5a4d12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:#fff;padding:30px 0 24px}
+h1{font:800 clamp(32px,5.5vw,50px)/1.05 Figtree,"Noto Sans TC",sans-serif;margin:0 0 6px}
+header p{margin:0 0 16px;opacity:.9}
+.score{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bar{flex:1 1 240px;height:12px;border-radius:6px;background:rgba(255,255,255,.22);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;transition:width .3s}
+.hb{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:22px;padding:8px 14px;min-height:42px;cursor:pointer}
+.hb[aria-pressed=true]{background:#fff;color:var(--band)}
+nav{position:sticky;top:0;z-index:9;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 16px}
+nav a{flex:none;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:22px;padding:9px 15px;font-weight:600;font-size:15px}
+nav a:hover{border-color:var(--acc)}
+</style>
+<header><div class="wrap">
+<h1>Lesson 9 · The Story behind Eponyms</h1>
+<p>Language Arts Pack 語文練習包 — 數位互動版。每一題都能立即檢查；作答會自動存在這台裝置的瀏覽器裡。</p>
+<div class="score"><div class="bar"><i id="pbar"></i></div><b id="ptxt">0 / 0</b>
+<button class="hb" id="teach" aria-pressed="false">教師模式（顯示答案）</button><button class="hb" id="copy">複製我的作答</button><button class="hb" id="reset">清除紀錄</button></div>
+</div></header>
+<nav><div class="wrap">
+<a href="#p1">1 Crossword</a><a href="#p1b">1B Decode</a><a href="#p2a">2A Sentences</a><a href="#p2b">2B Word Family</a><a href="#p2c">2C Collocations</a><a href="#p2d">2D Phrases</a><a href="#p2e">2E Passage</a><a href="#p2f">2F Multiple Choice</a><a href="#p3">3 Patterns</a><a href="#p4">4 Translation</a><a href="#sub">交作業</a>
+</div></nav>
+
+<style>
+main{padding:10px 0 70px}
+section{padding:26px 0 6px;border-bottom:1px solid var(--line);scroll-margin-top:66px}
+h2{font:800 28px/1.15 Figtree,"Noto Sans TC",sans-serif;margin:0 0 6px;color:var(--band)}
+:root[data-theme=dark] h2{color:#ff9aa8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) h2{color:#ff9aa8}}
+h3{font-size:19px;margin:22px 0 6px}
+.ins{color:var(--mute);margin:0 0 12px}
+.ins small{display:block}
+.bank{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.bank span{border:1px dashed var(--acc);color:var(--acc);border-radius:16px;padding:3px 11px;font-weight:600;font-size:15px}
+.bank span.used{opacity:.35;text-decoration:line-through}
+ol.q{padding-left:1.6em;margin:0}
+ol.q>li{margin:0 0 12px}
+input.b{border:0;border-bottom:2px solid var(--acc);background:transparent;color:var(--ink);width:9.5em;padding:2px 4px;font-size:16px;text-align:center}
+input.b:focus{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+input.b.y{border-color:var(--ok);color:var(--ok);font-weight:700}
+input.b.n{border-color:var(--bad);color:var(--bad)}
+.note{display:none;font-size:14px;color:var(--mute);margin-top:2px}
+.show .note,.teach .note{display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--acc);background:var(--bg);color:var(--acc);font-weight:600;cursor:pointer}
+.btn.m{background:var(--acc);color:var(--bg)}
+.res{font-weight:700;margin-left:4px;align-self:center}
+.base{font-weight:700;color:var(--acc)}
+</style>
+<main class="wrap" id="app">
+
+<style>
+.cwbox{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:820px){.cwbox{grid-template-columns:minmax(0,1fr)}}
+.grid{display:grid;gap:2px;max-width:560px;width:100%}
+.cell{position:relative;aspect-ratio:1}
+.cell input{width:100%;height:100%;border:1px solid var(--ink);border-radius:2px;text-align:center;font-weight:800;font-size:clamp(11px,2.4vw,18px);text-transform:uppercase;background:var(--bg);color:var(--ink);padding:0;caret-color:transparent}
+.cell input.on{background:var(--hi)}
+.cell input.y{color:var(--ok)}.cell input.n{color:var(--bad);background:light-dark(#fde5e2,#4a1d1a)}
+.cell b{position:absolute;top:0;left:2px;font-size:clamp(7px,1.3vw,10px);line-height:1;pointer-events:none;color:var(--mute)}
+.clues h4{margin:0 0 6px;font-size:17px}
+.clues ol{list-style:none;padding:0;margin:0 0 16px;font-size:15px}
+.clues li{padding:4px 6px;border-radius:6px;cursor:pointer}
+.clues li.on{background:var(--hi)}
+.clues li.y{color:var(--ok)}
+.clues em{color:var(--mute);font-size:13px}
+</style>
+<section id="p1">
+<h2>Part 1 · Crossword Puzzle 填字遊戲</h2>
+<p class="ins">點格子或提示開始作答，輸入時游標會自動前進；再點一次同一格可切換橫／直方向。括號內為大考中心詞彙分級（Level 1–6）或 CEFR 等級。</p>
+<div class="cwbox"><div><div class="grid" id="cwg"></div>
+<div class="row"><button class="btn m" id="cwchk">檢查</button><button class="btn" id="cwclr">清除錯字</button><button class="btn" id="cwrev">顯示答案</button><span class="res" id="cwres"></span></div></div>
+<div class="clues" id="cwc"></div></div>
+</section>
+
+<style>
+.crypt{display:flex;flex-wrap:wrap;gap:14px 18px;margin:8px 0 12px}
+.cw{display:flex;gap:3px}
+.cl{display:flex;flex-direction:column;align-items:center;width:30px}
+.cl input{width:30px;height:34px;text-align:center;font-weight:800;text-transform:uppercase;border:0;border-bottom:2px solid var(--ink);background:transparent;color:var(--ink);font-size:17px;padding:0}
+.cl input.g{color:var(--acc)}
+.cl input.y{color:var(--ok)}.cl input.n{color:var(--bad)}
+.cl small{font-size:12px;color:var(--mute)}
+.cp{width:12px;align-self:flex-end;font-weight:800}
+</style>
+<section id="p1b">
+<h2>Part 1B · Decode the Message 解碼訊息</h2>
+<p class="ins">每個字母都被換成一個數字，T、H、W 已經給你。在任何一格輸入字母，所有相同數字的格子都會一起填上。</p>
+<div class="crypt" id="cry"></div>
+<div class="row"><button class="btn m" id="crchk">檢查</button><button class="btn" id="crrev">顯示答案</button><span class="res" id="crres"></span></div>
+</section>
+
+<section id="p2a"><h2>Part 2A · Sentence Completion 句子完成</h2>
+<p class="ins">用字庫裡的字完成句子，必要時改變字形（時態、單複數、詞性）。每個字限用一次。</p><div id="s2a"></div></section>
+<section id="p2b"><h2>Part 2B · Word Family 詞性變化</h2><p class="ins">依提示字寫出正確的詞性或字形。</p><div id="s2b"></div></section>
+<section id="p2c"><h2>Part 2C · Collocations 搭配詞</h2><p class="ins">填入一個字完成常用搭配。</p><div id="s2c"></div></section>
+<section id="p2d"><h2>Part 2D · Phrases 片語</h2><p class="ins">從片語庫選出適當的片語並改成正確形式；每個片語會用到兩次。</p><div id="s2d"></div></section>
+<section id="p2e"><h2>Part 2E · Passage Cloze 文章填空</h2><p class="ins">從字庫選字完成文章，必要時改變字形。</p><div id="s2e"></div></section>
+
+<style>
+.mc ol{list-style:none;padding:0;margin:0}
+.mc>ol>li{margin:0 0 16px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px;margin-top:6px}
+.opts button{min-height:44px;text-align:left;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.opts button.y{border-color:var(--ok);background:light-dark(#e3f4ea,#143524);color:var(--ok);font-weight:700}
+.opts button.n{border-color:var(--bad);color:var(--bad)}
+</style>
+<section id="p2f" class="mc"><h2>Part 2F · Vocabulary Multiple Choice 字彙選擇</h2><p class="ins">點選最適當的答案，答錯可以再選一次。</p><div id="s2f"></div></section>
+
+<style>
+.pat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+.pat h3{margin:0 0 4px;color:var(--acc)}
+.struct{background:var(--bg);border-left:4px solid var(--band);padding:10px 14px;margin:10px 0;font-weight:700}
+.struct div{margin:2px 0}
+.pat ul{margin:6px 0 10px;padding-left:1.2em}
+.ex u{text-decoration-color:var(--band);text-decoration-thickness:2px;font-weight:700}
+.prac{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
+.prac h4{margin:0 0 4px;font-size:16px}
+textarea{width:100%;min-height:58px;margin:6px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px;resize:vertical}
+textarea:focus,.btn:focus-visible,.opts button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.model{display:none;border-left:4px solid var(--ok);padding:6px 10px;margin:4px 0 6px;background:var(--bg);border-radius:0 8px 8px 0}
+.model b{color:var(--ok)}
+.show .model,.teach .model{display:block}
+.rt{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0}
+.rt td,.rt th{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+.rt th{background:var(--card)}
+</style>
+<section id="p3"><h2>Part 3 · Sentence Patterns 句型</h2><p class="ins">先讀句型結構、用法與例句，再做練習。填空題可以直接檢查；改寫、改錯、翻譯題寫完後按「看參考答案」對照。</p><div id="s3"></div></section>
+<section id="p4"><h2>Part 4 · GEPT Translation 全民英檢中級中譯英</h2><div id="s4"></div></section>
+<style>
+#sub{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:26px 0}
+#sub h2{margin-top:0}
+#sub .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+#sub label{display:flex;flex-direction:column;font-size:14px;color:var(--mute);gap:4px}
+#sub input,#sub select{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px}
+#sub a.go{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:10px;background:var(--acc);color:var(--bg);font-weight:700;text-decoration:none}
+#sub a.go[aria-disabled=true]{opacity:.45;pointer-events:none}
+#sub pre{white-space:pre-wrap;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;max-height:160px;overflow:auto}
+</style>
+<section id="sub"><h2>交作業 Submit</h2>
+<p class="ins">選好班級、填好座號和姓名後按「交作業」。你的分數和答案會直接送到老師的表單，看到「提交成功」就完成了。</p>
+<div class="f"><label>班級 Class<select id="sClass"><option value="">請選擇</option><option>高一丁</option><option>高一己</option></select></label><label>座號 No.<input id="sNo" inputmode="numeric" autocomplete="off"></label><label>姓名 Name<input id="sName" autocomplete="off"></label></div>
+<div class="row"><a class="go" id="sGo" target="_blank" rel="noopener" href="#" aria-disabled="true">交作業 Submit</a><span class="res" id="sMsg"></span></div>
+<details><summary>預覽將送出的內容</summary><pre id="sPrev"></pre></details>
+</section>
+</main>
+<div id="toast" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:22px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20"></div>
+
+<script>
+{
+const D = {"meta":{"no":9,"zhNo":"九","title":"The Story behind Eponyms","msg":"MANY WORDS START OUT AS NAMES. OVER TIME, THEY TAKE ON NEW MEANINGS. AS YOU CAN SEE, NO MATTER WHERE A WORD COMES FROM, THERE IS ALWAYS A STORY BEHIND IT.","given":["T","H","W"],"geptLines":25},"clues":{"GENERAL":"adj. true for most people or things; not detailed","DERIVE":"v. to come or develop from something (be ___d from)","FEATURE":"v. to include something as an important part","GOSSIP":"n. talk about other people's private lives","REVEAL":"v. to make a secret known","RELEASE":"v. to make a movie or album available to the public","CHASE":"v. to run after someone to catch them","BRAND":"n. the name of a product made by a company","IMAGE":"n. a picture; also the way the public sees someone","EDITION":"n. one version of a product, as in a limited ___","MODIFY":"v. to change something slightly","DIGITAL":"adj. using computer technology (the ___ age)","COMBINATION":"n. two or more things mixed together","STANDARD":"n. a level of quality (up to ___)","WIDESPREAD":"adj. found or happening in many places","USAGE":"n. the way a word is used","CONSTANTLY":"adv. all the time","ALTERNATIVE":"n. another choice","EXISTENCE":"n. the state of being real (come into ___)","EPONYM":"n. a word that comes from a person's name","PAPARAZZI":"n. photographers who chase famous people","PHOTOSHOP":"v. to change a photo on a computer","PLURAL":"adj. more than one, as in “mice”","SOFTWARE":"n. programs used by a computer"},"levels":{"GENERAL":"Level 2","DERIVE":"Level 5","FEATURE":"Level 2","GOSSIP":"Level 3","REVEAL":"Level 3","RELEASE":"Level 3","CHASE":"Level 2","BRAND":"Level 2","IMAGE":"Level 2","EDITION":"Level 2","MODIFY":"Level 5","DIGITAL":"Level 4","COMBINATION":"Level 4","STANDARD":"Level 2","WIDESPREAD":"Level 5","USAGE":"Level 4","CONSTANTLY":"CEFR B2","ALTERNATIVE":"Level 4","EXISTENCE":"Level 2","EPONYM":"CEFR C2","PAPARAZZI":"CEFR C1","PHOTOSHOP":"CEFR C2","PLURAL":"Level 5","SOFTWARE":"Level 4"},"cw":{"h":18,"w":18,"words":[{"word":"ALTERNATIVE","r":15,"c":0,"d":"A","n":23},{"word":"COMBINATION","r":5,"c":5,"d":"D","n":10},{"word":"WIDESPREAD","r":7,"c":0,"d":"D","n":12},{"word":"CONSTANTLY","r":8,"c":2,"d":"D","n":15},{"word":"STANDARD","r":12,"c":4,"d":"A","n":20},{"word":"FEATURE","r":7,"c":10,"d":"D","n":13},{"word":"RELEASE","r":8,"c":7,"d":"A","n":16},{"word":"SOFTWARE","r":10,"c":7,"d":"A","n":18},{"word":"GENERAL","r":9,"c":14,"d":"D","n":17},{"word":"PHOTOSHOP","r":6,"c":1,"d":"A","n":11},{"word":"EXISTENCE","r":0,"c":13,"d":"D","n":3},{"word":"PAPARAZZI","r":2,"c":5,"d":"A","n":6},{"word":"DERIVE","r":12,"c":8,"d":"D","n":21},{"word":"GOSSIP","r":1,"c":1,"d":"D","n":4},{"word":"DIGITAL","r":4,"c":9,"d":"A","n":9},{"word":"PLURAL","r":3,"c":15,"d":"D","n":7},{"word":"EDITION","r":1,"c":3,"d":"D","n":5},{"word":"REVEAL","r":0,"c":10,"d":"A","n":2},{"word":"IMAGE","r":0,"c":6,"d":"D","n":1},{"word":"CHASE","r":7,"c":13,"d":"A","n":14},{"word":"USAGE","r":3,"c":17,"d":"D","n":8},{"word":"EPONYM","r":17,"c":8,"d":"A","n":24},{"word":"BRAND","r":13,"c":13,"d":"A","n":22},{"word":"MODIFY","r":11,"c":17,"d":"D","n":19}]},"code":{"A":25,"B":8,"C":18,"D":14,"E":26,"F":9,"G":4,"H":16,"I":20,"J":19,"K":24,"L":23,"M":1,"N":22,"O":12,"P":5,"Q":7,"R":21,"S":17,"T":2,"U":11,"V":10,"W":6,"X":3,"Y":15,"Z":13},"set1":{"bank":["brand","chase","edit","eponym","feature","gossip","image","plural","release","reveal","software","widespread"],"items":[["The photographers ___ the actress's car all the way to the airport.","chased","過去式；chase「追逐」。"],["Nike and Adidas are two of the most famous sports ___ in the world.","brands","two of the + 複數名詞 → brands。"],["It took me three hours to ___ this five-minute video for my YouTube channel.","edit","to + VR；edit a video「剪輯影片」。"],["The new superhero movie ___ a cast of talented young actors.","features","feature (v.)「以…為特色、由…主演」；主詞單數現在式。"],["My aunt loves reading magazines full of juicy celebrity ___.","gossip","juicy gossip「八卦」，不可數。"],["After the scandal, the singer worked hard to improve her public ___.","image","public image「公眾形象」。"],["The band will ___ its new album next Friday.","release","will + VR；release an album「發行專輯」。"],["The magician refused to ___ the secret behind his trick.","reveal","reveal a secret「揭露祕密」。"],["You need special ___ to open this type of file.","software","software 不可數。"],["Smartphone use is now ___ even among elementary school students.","widespread","widespread「普遍的」。"]],"unused":"eponym, plural"},"set2":{"bank":["alternative","combine","constant","derive","digital","existence","existing","general","modify","paparazzi","standard","usage"],"items":[["The word “boycott” is ___ from the name of a land agent in Ireland.","derived","be derived from「源自」。"],["If the main road is closed, is there an ___ route to the station?","alternative","an alternative route「替代路線」；冠詞 an 為提示。"],["This new dish ___ Taiwanese and Japanese flavors.","combines","主詞單數現在式 → combines。"],["The ___ noise from the construction site gave me a headache.","constant","修飾名詞 noise → 形容詞 constant。"],["In the ___ age, most people read the news on their phones.","digital","the digital age「數位時代」。"],["After users complained, the designers decided to ___ the app's design.","modify","decide to + VR → modify。"],["Your essay is not up to ___; please rewrite it.","standard","up to standard「達到標準」。"],["The ___ of “photoshop” as a verb is now very common.","usage","the usage of a word「字的用法」。"],["Smartphones as we know them have been in ___ for only about twenty years.","existence","be in existence「存在」。"],["Instead of building a new stadium, the city decided to repair the ___ one.","existing","the existing one「現有的」。"]],"unused":"general, paparazzi"},"family":[["derive","Adding “-er” to “teach” to make “teacher” is an example of ___.","derivation","derivation「衍生（構詞法）」，名詞。"],["edit","This is a limited ___ of the famous sneakers; only 500 pairs were made.","edition","a limited edition「限量版」。"],["modify","The engineers made a few ___ to the design.","modifications","make modifications「做修改」；a few + 複數。"],["digital","The old family photos were ___ restored by an expert.","digitally","修飾動詞 restored → 副詞 digitally。"],["combine","The ___ of rice and beans makes a healthy meal.","combination","the combination of「…的組合」。"],["combine","___ with regular exercise, a good diet can keep you healthy.","Combined","combined with「與…結合」；句首大寫。"],["constant","Celebrities are ___ followed by the paparazzi.","constantly","修飾 followed → 副詞 constantly。"],["exist","Dinosaurs died out long before humans came into ___.","existence","come into existence「出現、誕生」。"],["exist","The ___ rules are too old; we need new ones.","existing","existing「現存的」，形容詞。"],["use","The ___ of the word “gossip” has changed over time.","usage","the usage of a word。"],["general","In ___, teenagers spend more time online than adults do.","general","in general「一般來說」。"],["face","Babies can recognize their mothers' ___ features.","facial","facial features「五官、臉部特徵」。"]],"colloc":[["___ general, people remember stories better than facts.",["In"],"In general「一般而言」；句首大寫。"],["The word “sandwich” is derived ___ the name of an English earl.",["from"],"be derived from。"],["Some photographers sell ___ gossip about celebrities to magazines.",["juicy"],"juicy gossip「勁爆八卦」。"],["These ___-edition sneakers sold out in five minutes.",["limited"],"limited-edition「限量版的」。"],["Because of the rain, we had to make a few ___ to our plan.",["modifications"],"make a modification / modifications。"],["___ the digital age, information spreads faster than ever.",["In"],"in the digital age。"],["Hard work combined ___ good luck helped him succeed.",["with"],"combined with。"],["The food at that restaurant is not ___ to standard.",["up"],"up to standard「合乎標準」。"],["Instead of seeing a doctor, some people try alternative ___, such as herbal tea.",["medicine"],"alternative medicine「另類療法」。"],["The word “selfie” came ___ existence in the early 2000s.",["into"],"come into existence。"],["Social media plays an important ___ in how new words spread.",["role"],"play an important role in「在…扮演重要角色」。"],["The company's name became a verb. ___ this case, a brand name turned into an everyday word.",["In"],"in this case「在這個例子中」。"],["___ time, the meaning of “nice” changed from “foolish” to “kind.”",["Over"],"over time「隨著時間」。"],["Do you know the story ___ the word “boycott”?",["behind"],"the story behind「…背後的故事」。"]],"phrases":{"bank":["as you can see","have no alternative but to","in the beginning","later on","refer to","start out as","take on","think up"],"items":[["Photoshop ___ a small program written by two brothers.","started out as","過去式；start out as「起初是…」。"],["Over time, the word “cardigan” ___ a new meaning.","took on","過去式；take on a meaning「呈現（新意義）」。"],["Let's learn the new words now; we'll have a quiz ___.","later on","later on「稍後」。"],["___, the club had only three members, but now it has thirty.","In the beginning","句首大寫；與 now 對比。"],["Who ___ the idea of holding a TEDx event at our school?","thought up","過去式；think up「想出」。"],["In English, “Achilles' heel” ___ a person's weak point.","refers to","主詞單數現在式 → refers to。"],["The bridge was closed, so we ___ take the long way home.","had no alternative but to","過去式；have no alternative but to + VR「別無選擇只好」。"],["The chart shows the results of our survey. ___, most students prefer online shopping.","As you can see","句首大寫；引出圖表結論。"],["Many famous companies ___ tiny businesses in garages.","started out as","過去式。"],["As team leader, you will have to ___ more responsibility.","take on","take on responsibility「承擔責任」。"],["___, I didn't like spicy food, but now I love it.","In the beginning","與 now 對比。"],["Mia felt sick in the morning, but ___ in the day she felt much better.","later on","later on in the day。"],["Last week, the students ___ a funny name for their class pet.","thought up","Last week → 過去式。"],["When we say “the paparazzi,” we ___ photographers who chase celebrities.","refer to","we + refer to。"],["When the typhoon hit, the hikers ___ wait in the cabin until help arrived.","had no alternative but to","過去式。"],["The dictionary now lists “photoshop” as a verb. ___, a brand name can become an everyday word.","As you can see","由前句例子得出結論。"]]},"cloze":{"title":"The Story behind “Photoshop”","bank":["brand","chase","combine","constantly","digitally","edit","existence","gossip","image","modify","over time","plural","refer to","release","software","start out as","take on","usage","widespread"],"paras":[["Some words ",["start out as"]," company names. A good example is Photoshop. In the beginning, it was just a small ",["software"]," program created by two brothers, Thomas and John Knoll. Adobe ",["released"]," it in 1990, and it quickly became one of the most popular tools for ",["editing"]," photos."],["As more and more people used it, the word began to ",["take on"]," a new meaning. Today, to “photoshop” a picture means to ",["modify"]," it ",["digitally"],", even if you use a different app. In this case, a ",["brand"]," name has become a common verb. This ",["usage"]," is now so ",["widespread"]," that you can find it in most dictionaries."],["Not everyone is happy about this. Celebrities ",["constantly"]," complain that magazines photoshop their ",["images"]," to make them look thinner or younger. Many readers now ",["refer to"]," such photos as “fake.”"],["",["Over time"],", other brand names have followed the same path. Words like “google” first came into ",["existence"]," as company names. As you can see, the story of a word often ",["combines"]," history, technology, and culture."]],"notes":["(1) start out as「起初是」。","(2) a software program「軟體程式」。","(3) 過去式 → released。","(4) tools for + V-ing → editing。","(5) begin to + VR → take on a new meaning。","(6) to + VR → modify。","(7) 修飾動詞 → digitally。","(8) a brand name「品牌名稱」。","(9) This usage「這種用法」。","(10) so + adj. + that → widespread。","(11) 頻率副詞 → constantly。","(12) their + 複數 → images。","(13) refer to A as B「把 A 稱為 B」。","(14) 句首 → Over time。","(15) come into existence。","(16) 主詞單數現在式 → combines。 未用選項：chase, gossip, plural。"]},"mc":[["The band will ___ its new album next month, and fans can't wait.",["reveal","release","chase","modify"],1,"release an album「發行專輯」。"],["The singer refused to ___ the name of her new boyfriend to reporters.",["release","combine","derive","reveal"],3,"reveal a name「透露名字」。"],["A group of ___ waited outside the hotel to take photos of the movie star.",["paparazzi","eponyms","plurals","editions"],0,"paparazzi「狗仔隊」。"],["“Boycott” is an ___, a word that comes from a person's name.",["image","usage","eponym","edition"],2,"eponym「名祖詞（源自人名的字）」。"],["“Mice” is the ___ form of “mouse.”",["digital","general","plural","existing"],2,"plural form「複數形」。"],["The ___ of the word “selfie” spread quickly on social media.",["usage","gossip","brand","feature"],0,"the usage of a word。"],["Many children have the same ___ features as their parents, such as the shape of the nose.",["social","natural","digital","facial"],3,"facial features。"],["Today, “Achilles' heel” is used to ___ a person's weak point.",["derive","describe","release","chase"],1,"be used to describe「被用來描述」。"],["The museum sells ___-edition postcards that you can't buy anywhere else.",["limited","general","constant","existing"],0,"limited-edition。"],["Wearing masks became ___ in Taiwan during the pandemic.",["alternative","plural","widespread","facial"],2,"widespread「普遍的」。"],["Kevin ___ removed the people in the background of the photo with an app.",["generally","digitally","constantly","originally"],1,"用 app 移除 → digitally。"],["The new phone ___ a larger screen and a better camera.",["derives","reveals","chases","features"],3,"feature (v.)「以…為特色」。"],["The two brothers ___ a simple name for their program: Photoshop.",["gave up","showed up","grew up","thought up"],3,"think up「想出」。"]],"patterns":[{"no":1,"title":"It is said / believed / reported / rumored that + S + V...","zh":"據說／一般認為／據報導／謠傳…","structure":["It is said / believed / reported / rumored that + S + V...","= People say / believe / report / rumor that + S + V..."],"points":["用虛主詞 It 搭配被動語態，不必說出「誰說的」，語氣客觀，常用於傳說、新聞與傳聞。","said 傳說、一般說法；believed 一般認為；reported 新聞報導；rumored 未經證實的謠言。","時態：報導是過去發生的 → It was reported that...。"],"examples":["__It is said that__ Achilles’ only weak spot was his heel.","__It was reported that__ the paparazzi chased the actress for miles.","__It is rumored that__ the band will release a new album next month."],"practices":[{"type":"rewrite","label":"Rewrite 改寫","instr":["Rewrite each sentence using It is / was said / believed / reported / rumored that....","用 It is / was said / believed / reported / rumored that... 改寫句子。"],"items":[["People say that the cardigan was named after a British army officer.","It is said that the cardigan was named after a British army officer.","People say → It is said。"],["Many people believe that the word “boycott” came from a man's name.","It is believed that the word “boycott” came from a man's name.","believe → It is believed。"],["The newspaper reported that the singer canceled her concert.","It was reported that the singer canceled her concert.","reported 為過去 → It was reported。"],["Students are spreading a rumor that the school will cancel the final exam.","It is rumored that the school will cancel the final exam.","rumor → It is rumored。"]]},{"type":"fill","label":"Fill in the blanks 填空","instr":["Fill in each blank with said, believed, reported, or rumored. Use each word once.","填入 said, believed, reported 或 rumored，每字用一次。"],"items":[["It is ___ that the new phone will come out in March, but the company hasn't confirmed it.",["rumored"],"尚未證實 → rumored。"],["According to the evening news, it was ___ that over 500 people took part in the protest.",["reported"],"新聞 → reported。"],["Scientists have studied this for years, and it is widely ___ that sleep helps memory.",["believed"],"科學界普遍認為 → believed。"],["As the old Greek story goes, it is ___ that Achilles' mother dipped him into a magic river.",["said"],"傳說故事 → said。"]]},{"type":"trans","label":"Translation 翻譯","items":[["據說「三明治」這個字源自一位英國伯爵的名字。","It is said that the word “sandwich” was derived from the name of a British earl.","be derived from。"],["據傳那位歌手下個月要發行新專輯。","It is rumored that the singer will release a new album next month.","rumored + 未來 will。"]]}]},{"no":2,"title":"No matter + who / what / when / where / how..., S + V...","zh":"無論…","structure":["No matter + who / what / when / where / how + S + V..., S + V...","No matter how + adj. / adv. + S + V..., S + V..."],"points":["表讓步「無論…都…」；子句可放句首（加逗號）或句尾。","No matter how 後面緊接形容詞或副詞：No matter how hard he tried...（✗ No matter how he tried hard）。","表未來時，No matter 子句用現在式：No matter what happens, ...。"],"examples":["__No matter where__ the actress goes, the paparazzi follow her.","__No matter how__ hard he tried, Achilles couldn’t protect his heel.","__No matter what__ people say, I will keep editing my videos."],"practices":[{"type":"fill","label":"Fill in the blanks 填空","instr":["Fill in each blank with who, what, when, where, or how.","填入 who, what, when, where 或 how。"],"items":[["No matter ___ famous you are, you can't hide from the paparazzi forever.",["how"],"how + adj.。"],["No matter ___ you go in Taiwan, you can find a convenience store.",["where"],"地點 → where。"],["No matter ___ you call me, I'll answer the phone.",["when"],"時間 → when。"],["No matter ___ you are, rules are rules.",["who"],"人 → who。"],["No matter ___ happens, don't give up.",["what"],"事物（作主詞）→ what。"]]},{"type":"rewrite","label":"Rewrite 改寫","instr":["Rewrite each sentence using No matter....","用 No matter... 改寫句子。"],"items":[["It doesn't matter what people say; I will keep posting my videos.","No matter what people say, I will keep posting my videos.","It doesn't matter what... → No matter what...。"],["It doesn't matter how often she changes her hairstyle; fans still recognize her.","No matter how often she changes her hairstyle, fans still recognize her.","how + adv. often。"],["It doesn't matter where a word comes from; it can become part of English.","No matter where a word comes from, it can become part of English.","where。"]]},{"type":"trans","label":"Translation 翻譯","items":[["無論你用什麼軟體修圖，照片都應該看起來自然。","No matter what software you use to edit photos, they should look natural.","what + N。"],["無論那位明星去哪裡，狗仔隊都會跟著她。","No matter where the star goes, the paparazzi follow her.","paparazzi 為複數 → follow。"]]}]},{"no":3,"title":"too + adj. / adv. + (for + O) + to VR","zh":"太…而不能…","structure":["S + be + too + adj. + (for + O) + to VR","= S + be + so + adj. + that + S + can't / couldn't + VR"],"points":["too... to 本身含否定意味，不可再加 not：✗ too tired not to go。","for + 人 說明不定詞的動作者：too expensive for me to buy。","若句子主詞就是不定詞的受詞，句尾不可再加代名詞：The box is too heavy to carry.（✗ carry it）","too 不可接 that 子句：✗ too tired that...（要用 so... that）。"],"examples":["The old photo was __too__ blurry __to__ use.","The limited-edition sneakers were __too__ expensive __for me to__ buy.","The actress ran __too__ fast __for__ the paparazzi __to__ catch."],"practices":[{"type":"rewrite","label":"Rewrite 改寫","instr":["Rewrite each sentence using too... to.","用 too... to 改寫句子。"],"items":[["The gossip was so shocking that nobody could believe it.","The gossip was too shocking (for anyone) to believe.","句尾不加 it。"],["The limited-edition sneakers were so expensive that I couldn't buy them.","The limited-edition sneakers were too expensive for me to buy.","for me；不加 them。"],["Tom was so tired that he couldn't finish editing his video.","Tom was too tired to finish editing his video.","主詞相同，不需 for + O。"],["The word is so new that it isn't in the dictionary yet.","The word is too new to be in the dictionary yet.","to be + 地點。"]]},{"type":"error","label":"Error correction 改錯","instr":["Each sentence has ONE error. Correct it.","每句有一個錯誤，請訂正。"],"items":[["The question is too difficult for me to answer it.","answer it → answer","主詞即受詞，刪除 it。"],["The software is too complicated that I can't use it.","too → so","too 不接 that 子句；或改為 too complicated for me to use。"]]},{"type":"trans","label":"Translation 翻譯","items":[["這張照片太模糊了，不能用。","This photo is too blurry to use.","句尾不加 it。"],["那個限量版背包太貴了，我買不起。","That limited-edition backpack is too expensive for me to buy.","for me to buy。"]]}]},{"no":4,"title":"N-based / N-V-ing (compound adjectives)","zh":"名詞＋過去分詞／現在分詞構成的複合形容詞","structure":["N-based + N　= N + based on + N　例：a product-based name","N-V-ing + N　= N + that + V(s) + N　例：image-editing software"],"points":["用連字號連接，放在名詞前當形容詞。","N-based「以…為基礎的」：a plant-based diet = a diet based on plants。","N-V-ing「做某事的」（主動）：image-editing software = software that edits images；複合字中的名詞用單數（✗ images-editing）。","其他常見例子：eye-opening, English-speaking, time-consuming, heartbreaking。"],"examples":["Photoshop is an __image-editing__ program.","Many restaurants in Taiwan now offer __plant-based__ meals.","Learning about eponyms was an __eye-opening__ experience."],"practices":[{"type":"rewrite","label":"Rewrite 改寫","instr":["Rewrite each phrase using a compound adjective.","將片語改寫為複合形容詞。"],"items":[["software that edits images","image-editing software","N-V-ing；image 用單數。"],["a diet based on plants","a plant-based diet","N-based。"],["a movie based on facts","a fact-based movie","fact 用單數。"],["a talk that opens your eyes","an eye-opening talk","冠詞 an（eye 母音開頭）。"],["a country where people speak English","an English-speaking country","English-speaking。"]]},{"type":"fill","label":"Fill in the blanks 填空","instr":["Use the words in parentheses to form a compound adjective.","用括號內的字組成複合形容詞。"],"items":[["Editing videos is a fun but ___ (time / consume) hobby.",["time-consuming"],"耗時的。"],["The ending of the movie was so ___ (heart / break) that everyone cried.",["heartbreaking"],"heartbreaking 已合為一字。"],["Our school uses a ___ (game / base) app to teach vocabulary.",["game-based"],"以遊戲為基礎的。"]]},{"type":"trans","label":"Translation 翻譯","items":[["這是一個以電玩為基礎的英文課程。","This is a video-game-based English course.","N-based。"],["修圖軟體讓每個人都能修改自己的照片。","Image-editing software lets everyone modify their own photos.","let + O + VR。"]]}]},{"no":5,"title":"be used to + VR","zh":"被用來…","structure":["S（物）+ be used to + VR...","= People use + S + to VR...  ／  S + be used for + N / V-ing"],"points":["被動語態，表示「某物被用來做…」，to 是不定詞，後接原形動詞。","注意區分：be used to + V-ing / N「習慣於」（此處 to 為介系詞），與本句型不同。","時態由 be 動詞表現：were used to light the streets（過去）。"],"examples":["The word “photoshop” __is used to describe__ any edited photo.","In the old days, torches __were used to light__ the streets.","“Achilles’ heel” __is used to refer to__ a person’s weak point."],"practices":[{"type":"rewrite","label":"Rewrite 改寫","instr":["Rewrite each sentence using be used to + VR.","用 be used to + VR 改寫句子。"],"items":[["People use the word “boycott” to describe a refusal to buy something.","The word “boycott” is used to describe a refusal to buy something.","People use X to VR → X is used to VR。"],["Photographers use long lenses to take pictures from far away.","Long lenses are used to take pictures from far away.","複數 → are used。"],["In the old days, people used torches to light the streets.","In the old days, torches were used to light the streets.","過去 → were used。"],["Some doctors use alternative medicine to treat pain.","Alternative medicine is used to treat pain (by some doctors).","不可數 → is used。"]]},{"type":"fill","label":"Word forms 字形變化","instr":["Write the correct form of the word in parentheses.","寫出括號內單字的正確形式。"],"items":[["The term “Achilles' heel” is used to ___ (describe) a person's weak point.",["describe"],"be used to + VR。"],["Cardigans were first used to ___ (keep) soldiers warm.",["keep"],"be used to + VR。"],["These old photos are ___ (use) to show what the town looked like 100 years ago.",["used"],"被動 are used。"]]},{"type":"trans","label":"Translation 翻譯","items":[["這個軟體被用來修改照片。","This software is used to modify photos.","be used to + VR。"],["「狗仔隊」這個詞被用來指那些追逐名人的攝影師。","The word “paparazzi” is used to refer to photographers who chase celebrities.","refer to + N。"]]}]}],"gept":{"zh":"你知道「cardigan（開襟毛衣）」這個字背後的故事嗎？據說它源自一位英國軍官的名字。一開始，它只是士兵們用來保暖的衣服。隨著時間過去，這個字有了新的意義，現在被用來指任何前面有扣子的毛衣。無論一個字從哪裡來，它背後都可能有一個有趣的故事。","model":"Do you know __the story behind__ the word “cardigan”? __It is said that__ it __was derived from__ the name of a British army officer. __In the beginning__, it was just a piece of clothing (that) soldiers wore to keep warm. __Over time__, the word __took on__ a new meaning, and now it __is used to refer to__ any sweater with buttons down the front. __No matter where__ a word comes from, there may be an interesting story behind it.","rows":[["你知道「cardigan」這個字背後的故事嗎？","Do you know the story behind the word “cardigan”?","the story behind。"],["據說它源自一位英國軍官的名字。","It is said that it was derived from the name of a British army officer.","It is said that；be derived from。"],["一開始，它只是士兵們用來保暖的衣服。","In the beginning, it was just a piece of clothing (that) soldiers wore to keep warm.","In the beginning；clothing 不可數 → a piece of clothing。"],["隨著時間過去，這個字有了新的意義，","Over time, the word took on a new meaning,","Over time；take on a new meaning。"],["現在被用來指任何前面有扣子的毛衣。","and now it is used to refer to any sweater with buttons down the front.","be used to + VR；refer to。"],["無論一個字從哪裡來，它背後都可能有一個有趣的故事。","No matter where a word comes from, there may be an interesting story behind it.","No matter where + S + V。"]],"rubric":[["5","內容完整，句型與用字正確自然，僅有極少拼字或標點錯誤。"],["4","內容完整，句型與用字大致正確，有少許錯誤但不影響理解。"],["3","內容大致完整，有部分文法或用字錯誤，略影響理解。"],["2","內容不完整或錯誤較多，影響理解。"],["1","僅能譯出零星片段，錯誤多，難以理解。"],["0","未作答或內容與題目無關。"]]}};
+const TEACHER = false;
+const KEY = "l9-lap-v1";
+let S = {}; try { S = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s || "").toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").replace(/[.\s]+$/,"").trim();
+const $ = id => document.getElementById(id);
+const toast = m => { const t = $("toast"); t.textContent = m; t.style.opacity = 1; setTimeout(() => t.style.opacity = 0, 1800); };
+const alts = a => String(a).split(/\s*\/\s*/).map(norm);
+const blanksIn = s => s.split("___").length - 1;
+
+/* ---------- blank-based sections ---------- */
+const SECT = [];   // {id, key, items:[{html, answers:[], note}]}
+function blankHTML(key, i, k, w) { const id = key + "-" + i + "-" + k; return `<input class="b" data-k="${id}" aria-label="blank" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S[id] || "")}" style="width:${w || 9.5}em">`; }
+function sentenceHTML(key, i, sent, answers) {
+  const parts = sent.split("___"); let h = esc(parts[0]);
+  for (let k = 1; k < parts.length; k++) h += blankHTML(key, i, k - 1, Math.max(6, Math.min(14, String(answers[k - 1] || "").length * 0.75 + 3))) + esc(parts[k]);
+  return h;
+}
+function blankSection(el, key, title, bank, items) {
+  const box = $(el); let h = "";
+  if (title) h += `<h3>${esc(title)}</h3>`;
+  if (bank) h += `<div class="bank">${bank.map(w => `<span>${esc(w)}</span>`).join("")}</div>`;
+  h += `<ol class="q" id="q-${key}">` + items.map((it, i) => `<li data-i="${i}">${it.pre || ""}${sentenceHTML(key, i, it.s, it.a)}<div class="note">答案：<b>${esc(it.a.join(" / "))}</b>　${esc(it.n || "")}</div></li>`).join("") + "</ol>";
+  h += `<div class="row"><button class="btn m" data-chk="${key}">檢查</button><button class="btn" data-show="${key}">顯示答案與說明</button><span class="res" id="res-${key}"></span></div>`;
+  box.insertAdjacentHTML("beforeend", h);
+  SECT.push({ key, items });
+}
+function checkSection(key, quiet) {
+  const sec = SECT.find(s => s.key === key); let ok = 0, tot = 0;
+  sec.items.forEach((it, i) => it.a.forEach((ans, k) => {
+    const inp = document.querySelector(`input[data-k="${key}-${i}-${k}"]`); tot++;
+    const good = alts(ans).includes(norm(inp.value));
+    inp.classList.toggle("y", good); inp.classList.toggle("n", !good && inp.value.trim() !== "");
+    if (good) ok++;
+  }));
+  $("res-" + key).textContent = `${ok} / ${tot}`; S["score-" + key] = [ok, tot]; if (!S["first-" + key] && !quiet) S["first-" + key] = [ok, tot, !!(S.rev || {})[key]]; save(); prog();
+  if (!quiet) toast(ok === tot ? "全對！" : `答對 ${ok} / ${tot}`);
+}
+
+/* 2A */
+[["set1", "Set 1"], ["set2", "Set 2"]].forEach(([k, t]) => blankSection("s2a", k, t, D[k].bank, D[k].items.map(x => ({ s: x[0], a: [x[1]], n: x[2] }))));
+/* 2B */
+blankSection("s2b", "fam", "", null, D.family.map(x => ({ pre: `<span class="base">(${esc(x[0])})</span> `, s: x[1], a: [x[2]], n: x[3] })));
+/* 2C */
+blankSection("s2c", "col", "", null, D.colloc.map(x => ({ s: x[0], a: x[1], n: x[2] })));
+/* 2D */
+blankSection("s2d", "phr", "", D.phrases.bank, D.phrases.items.map(x => ({ s: x[0], a: [x[1]], n: x[2] })));
+/* 2E cloze */
+{
+  const C = D.cloze; let h = `<h3>${esc(C.title)}</h3><div class="bank">${C.bank.map(w => `<span>${esc(w)}</span>`).join("")}</div>`;
+  const items = []; let n = 0;
+  const paras = C.paras.map(p => p.map(seg => { if (typeof seg === "string") return esc(seg); n++; items.push({ s: "___", a: seg }); return `<b style="color:var(--mute);font-size:13px">(${n})</b>` + blankHTML("clz", n - 1, 0, Math.max(6, String(seg[0]).length * 0.75 + 3)); }).join(""));
+  h += `<div id="q-clz">${paras.map(p => `<p style="line-height:2.1">${p}</p>`).join("")}<div class="note">${C.notes.map(esc).join("<br>")}</div></div>`;
+  h += `<div class="row"><button class="btn m" data-chk="clz">檢查</button><button class="btn" data-show="clz">顯示答案與說明</button><span class="res" id="res-clz"></span></div>`;
+  $("s2e").innerHTML = h; SECT.push({ key: "clz", items });
+}
+/* 2F MC */
+{
+  const L = "ABCD";
+  $("s2f").innerHTML = `<ol>${D.mc.map((m, i) => `<li><b>${i + 1}.</b> ${esc(m[0]).replace("___", "______")}<div class="opts">${m[1].map((o, j) => `<button data-mc="${i}" data-j="${j}">(${L[j]}) ${esc(o)}</button>`).join("")}</div><div class="note" id="mcn${i}">答案：(${L[m[2]]}) ${esc(m[1][m[2]])}　${esc(m[3])}</div></li>`).join("")}</ol><div class="row"><span class="res" id="res-mc"></span></div>`;
+}
+function mcPaint() {
+  let ok = 0;
+  D.mc.forEach((m, i) => { const pick = S["mc" + i]; document.querySelectorAll(`[data-mc="${i}"]`).forEach(b => { const j = +b.dataset.j; b.classList.toggle("y", pick === j && j === m[2]); b.classList.toggle("n", pick === j && j !== m[2]); }); if (pick === m[2]) ok++; $("mcn" + i).style.display = pick === m[2] || document.body.classList.contains("teach") ? "block" : ""; });
+  $("res-mc").textContent = `答對 ${ok} / ${D.mc.length}`; S["score-mc"] = [ok, D.mc.length];
+}
+
+/* ---------- Part 3 patterns ---------- */
+{
+  const fmtU = s => esc(s).replace(/__([^_]+)__/g, "<u>$1</u>");
+  $("s3").innerHTML = D.patterns.map((p, pi) => {
+    let h = `<div class="pat"><h3>${p.no}. ${esc(p.title)}</h3><div>${esc(p.zh)}</div><div class="struct">${p.structure.map(s => `<div>${esc(s)}</div>`).join("")}</div><ul>${p.points.map(t => `<li>${esc(t)}</li>`).join("")}</ul><div class="ex"><b>例句</b><ol>${p.examples.map(e => `<li>${fmtU(e)}</li>`).join("")}</ol></div>`;
+    p.practices.forEach((pr, qi) => {
+      const key = `p${pi}q${qi}`;
+      h += `<div class="prac" id="w-${key}"><h4>${esc(pr.label)}</h4>${pr.instr ? `<div class="ins">${esc(pr.instr[0])}<small>${esc(pr.instr[1])}</small></div>` : ""}`;
+      if (pr.type === "fill" || pr.type === "complete") {
+        const items = pr.items.map(x => ({ s: x[0].includes("___") ? x[0] : x[0] + " ___", a: Array.isArray(x[1]) ? x[1] : [x[1]], n: x[2] }));
+        h += `<ol class="q" id="q-${key}">` + items.map((it, i) => `<li>${sentenceHTML(key, i, it.s, it.a)}<div class="note">答案：<b>${esc(it.a.join(" / "))}</b>　${esc(it.n || "")}</div></li>`).join("") + "</ol>";
+        h += `<div class="row"><button class="btn m" data-chk="${key}">檢查</button><button class="btn" data-show="${key}">顯示答案</button><span class="res" id="res-${key}"></span></div>`;
+        SECT.push({ key, items });
+      } else {
+        h += `<ol class="q" id="q-${key}">` + pr.items.map((x, i) => { const id = `${key}-t${i}`; return `<li>${esc(x[0])}<textarea data-k="${id}" aria-label="answer">${esc(S[id] || "")}</textarea><div class="model"><b>參考答案：</b>${esc(Array.isArray(x[1]) ? x[1].join(" / ") : x[1])}<div class="note" style="display:block">${esc(x[2] || "")}</div></div></li>`; }).join("") + "</ol>";
+        h += `<div class="row"><button class="btn" data-show="${key}">看參考答案</button></div>`;
+      }
+      h += "</div>";
+    });
+    return h + "</div>";
+  }).join("");
+}
+/* ---------- Part 4 GEPT ---------- */
+{
+  const G = D.gept, fmtU = s => esc(s).replace(/__([^_]+)__/g, "<u>$1</u>");
+  $("s4").innerHTML = `<p class="ins">將下列中文翻譯成英文，盡量使用本課的句型與片語。寫完再對照參考答案和逐句解析，並用評分規準自評。</p>
+  <div class="pat"><div style="font-size:18px;line-height:1.9">${esc(G.zh)}</div>
+  <textarea data-k="gept" style="min-height:200px" aria-label="translation">${esc(S.gept || "")}</textarea>
+  <div class="row"><button class="btn m" data-show="gept">看參考答案</button></div>
+  <div id="q-gept"><div class="model ex"><b>參考答案</b><p style="margin:4px 0">${fmtU(G.model)}</p>
+  <table class="rt"><tr><th>中文</th><th>英譯</th><th>重點</th></tr>${G.rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("")}</table>
+  <b>評分規準</b><table class="rt">${G.rubric.map(r => `<tr><td style="width:3em;text-align:center"><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join("")}</table>
+  <div class="row"><span>自評分數：</span>${[0,1,2,3,4,5].map(v => `<button class="btn" data-self="${v}">${v}</button>`).join("")}<span class="res" id="selfres">${S.self != null ? "已記錄：" + S.self + " 分" : ""}</span></div></div></div></div>`;
+}
+
+/* ---------- crossword ---------- */
+const CW = D.cw, W = CW.w, Hh = CW.h, cells = {}, starts = {};
+CW.words.forEach(w => { for (let k = 0; k < w.word.length; k++) { const r = w.r + (w.d === "D" ? k : 0), c = w.c + (w.d === "A" ? k : 0); const key = r + "," + c; cells[key] = cells[key] || { ch: w.word[k], words: [] }; cells[key].words.push(w); } starts[w.r + "," + w.c] = w.n; });
+let used = { r0: Hh, r1: 0, c0: W, c1: 0 }; Object.keys(cells).forEach(k => { const [r, c] = k.split(",").map(Number); used.r0 = Math.min(used.r0, r); used.r1 = Math.max(used.r1, r); used.c0 = Math.min(used.c0, c); used.c1 = Math.max(used.c1, c); });
+const cols = used.c1 - used.c0 + 1;
+$("cwg").style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
+let gh = ""; for (let r = used.r0; r <= used.r1; r++) for (let c = used.c0; c <= used.c1; c++) { const k = r + "," + c; gh += cells[k] ? `<div class="cell">${starts[k] ? `<b>${starts[k]}</b>` : ""}<input maxlength="1" data-cw="${k}" aria-label="row ${r + 1} column ${c + 1}" value="${esc((S.cw || {})[k] || "")}" autocomplete="off" autocapitalize="characters"></div>` : `<div></div>`; }
+$("cwg").innerHTML = gh;
+const lvl = w => D.levels[w] ? ` <em>(${esc(D.levels[w])})</em>` : "";
+const acr = CW.words.filter(w => w.d === "A").sort((a, b) => a.n - b.n), dn = CW.words.filter(w => w.d === "D").sort((a, b) => a.n - b.n);
+$("cwc").innerHTML = `<h4>Across 橫</h4><ol>${acr.map(w => `<li data-w="${w.word}">${w.n}. ${esc(D.clues[w.word])}${lvl(w.word)}</li>`).join("")}</ol><h4>Down 直</h4><ol>${dn.map(w => `<li data-w="${w.word}">${w.n}. ${esc(D.clues[w.word])}${lvl(w.word)}</li>`).join("")}</ol>`;
+let curW = null;
+const wCells = w => Array.from({ length: w.word.length }, (_, k) => (w.r + (w.d === "D" ? k : 0)) + "," + (w.c + (w.d === "A" ? k : 0)));
+function selW(w, focusKey) {
+  curW = w; document.querySelectorAll(".cell input.on").forEach(i => i.classList.remove("on")); document.querySelectorAll(".clues li.on").forEach(l => l.classList.remove("on"));
+  wCells(w).forEach(k => document.querySelector(`[data-cw="${k}"]`).classList.add("on"));
+  const li = document.querySelector(`.clues li[data-w="${w.word}"]`); if (li) li.classList.add("on");
+  const fk = focusKey || wCells(w).find(k => !document.querySelector(`[data-cw="${k}"]`).value) || wCells(w)[0];
+  document.querySelector(`[data-cw="${fk}"]`).focus({ preventScroll: true });
+}
+$("cwc").addEventListener("click", e => { const li = e.target.closest("li"); if (li) selW(CW.words.find(w => w.word === li.dataset.w)); });
+$("cwg").addEventListener("mousedown", e => { const i = e.target.closest("input"); if (!i) return; e.preventDefault(); const ws = cells[i.dataset.cw].words; const nxt = (ws.length > 1 && curW && ws.includes(curW) && document.activeElement === i) ? ws.find(w => w !== curW) : (ws.includes(curW) ? curW : ws[0]); selW(nxt, i.dataset.cw); });
+$("cwg").addEventListener("focusin", e => { const i = e.target.closest("input"); if (i && (!curW || !cells[i.dataset.cw].words.includes(curW))) selW(cells[i.dataset.cw].words[0], i.dataset.cw); });
+function moveIn(k, step) { if (!curW) return; const ks = wCells(curW), i = ks.indexOf(k) + step; if (i >= 0 && i < ks.length) document.querySelector(`[data-cw="${ks[i]}"]`).focus(); }
+$("cwg").addEventListener("keydown", e => {
+  const i = e.target.closest("input"); if (!i) return; const k = i.dataset.cw;
+  if (e.key === "Backspace") { e.preventDefault(); if (i.value) { i.value = ""; } else moveIn(k, -1), (document.activeElement.value = ""); storeCW(); return; }
+  if (/^[a-zA-Z]$/.test(e.key)) { e.preventDefault(); i.value = e.key.toUpperCase(); i.classList.remove("y", "n"); storeCW(); moveIn(k, 1); return; }
+  const arrows = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] }[e.key];
+  if (arrows) { e.preventDefault(); let [r, c] = k.split(",").map(Number); for (let s = 0; s < 18; s++) { r += arrows[0]; c += arrows[1]; const t = document.querySelector(`[data-cw="${r},${c}"]`); if (t) { const ws = cells[r + "," + c].words; selW(ws.find(w => (w.d === "A") === (arrows[0] === 0)) || ws[0], r + "," + c); break; } } }
+});
+$("cwg").addEventListener("input", e => { const i = e.target; if (!i.dataset.cw) return; i.value = i.value.slice(-1).toUpperCase(); storeCW(); if (i.value) moveIn(i.dataset.cw, 1); });
+function storeCW() { S.cw = {}; document.querySelectorAll("[data-cw]").forEach(i => { if (i.value) S.cw[i.dataset.cw] = i.value; }); save(); }
+function checkCW() {
+  let ok = 0; document.querySelectorAll("[data-cw]").forEach(i => { const g = i.value.toUpperCase() === cells[i.dataset.cw].ch; i.classList.toggle("y", g && !!i.value); i.classList.toggle("n", !g && !!i.value); });
+  CW.words.forEach(w => { const good = wCells(w).every(k => document.querySelector(`[data-cw="${k}"]`).value.toUpperCase() === cells[k].ch); document.querySelector(`.clues li[data-w="${w.word}"]`).classList.toggle("y", good); if (good) ok++; });
+  $("cwres").textContent = `${ok} / ${CW.words.length} 個單字正確`; S["score-cw"] = [ok, CW.words.length]; save(); prog();
+}
+$("cwchk").onclick = checkCW;
+$("cwclr").onclick = () => { document.querySelectorAll("[data-cw]").forEach(i => { if (i.value && i.value.toUpperCase() !== cells[i.dataset.cw].ch) { i.value = ""; i.classList.remove("n"); } }); storeCW(); };
+$("cwrev").onclick = () => { markRev("cw"); document.querySelectorAll("[data-cw]").forEach(i => { i.value = cells[i.dataset.cw].ch; }); storeCW(); checkCW(); };
+
+/* ---------- cryptogram ---------- */
+{
+  const code = D.code, given = new Set(D.meta.given); let h = "";
+  D.meta.msg.split(" ").forEach(word => { h += `<div class="cw">` + word.split("").map(ch => /[A-Z]/.test(ch) ? `<div class="cl"><input maxlength="1" data-cr="${code[ch]}" data-ch="${ch}" ${given.has(ch) ? `value="${ch}" class="g" readonly` : `value="${esc((S.cr || {})[code[ch]] || "")}"`} aria-label="letter number ${code[ch]}" autocomplete="off"><small>${code[ch]}</small></div>` : `<span class="cp">${esc(ch)}</span>`).join("") + "</div>"; });
+  $("cry").innerHTML = h;
+  $("cry").addEventListener("input", e => { const i = e.target; if (!i.dataset.cr) return; const v = i.value.slice(-1).toUpperCase().replace(/[^A-Z]/, ""); document.querySelectorAll(`[data-cr="${i.dataset.cr}"]:not([readonly])`).forEach(x => { x.value = v; x.classList.remove("y", "n"); }); S.cr = S.cr || {}; S.cr[i.dataset.cr] = v; save();
+    if (v) { const all = [...document.querySelectorAll("[data-cr]")]; const nx = all.slice(all.indexOf(i) + 1).find(x => !x.value); if (nx) nx.focus(); } });
+  $("crchk").onclick = () => { let ok = 0, tot = 0; const seen = new Set(); document.querySelectorAll("[data-cr]:not([readonly])").forEach(i => { const g = i.value === i.dataset.ch; i.classList.toggle("y", g); i.classList.toggle("n", !g && !!i.value); if (!seen.has(i.dataset.cr)) { seen.add(i.dataset.cr); tot++; if (g) ok++; } }); $("crres").textContent = ok === tot ? "解碼成功！" : `${ok} / ${tot} 個字母正確`; S["score-cr"] = [ok, tot]; save(); prog(); };
+  $("crrev").onclick = () => { markRev("cr"); document.querySelectorAll("[data-cr]").forEach(i => { i.value = i.dataset.ch; S.cr = S.cr || {}; S.cr[i.dataset.cr] = i.dataset.ch; }); save(); $("crchk").click(); };
+}
+
+/* ---------- reveal log ---------- */
+if (!S.t0) { S.t0 = Date.now(); save(); }
+function markRev(key) {
+  S.rev = S.rev || {}; if (S.rev[key]) return;
+  S.rev[key] = Date.now();
+  document.querySelectorAll(`#q-${key} textarea, #w-${key} textarea, textarea[data-k="${key}"]`).forEach(t => { S["pre-" + t.dataset.k] = t.value; });
+  save();
+}
+/* ---------- events ---------- */
+document.addEventListener("input", e => { const k = e.target.dataset && e.target.dataset.k; if (k) { S[k] = e.target.value; e.target.classList && e.target.classList.remove("y", "n"); save(); } });
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.chk) checkSection(b.dataset.chk);
+  if (b.dataset.show) { const q = $("q-" + b.dataset.show) || $("w-" + b.dataset.show); if (q) q.classList.toggle("show"); markRev(b.dataset.show); }
+  if (b.dataset.mc != null) { if (S["mcf" + b.dataset.mc] == null) S["mcf" + b.dataset.mc] = +b.dataset.j; S["mc" + b.dataset.mc] = +b.dataset.j; mcPaint(); save(); prog(); }
+  if (b.dataset.self != null) { S.self = +b.dataset.self; $("selfres").textContent = "已記錄：" + S.self + " 分"; save(); }
+});
+function prog() {
+  const keys = ["cw", "cr", ...SECT.map(s => s.key), "mc"]; let ok = 0, tot = 0;
+  keys.forEach(k => { const sc = S["score-" + k]; if (sc) { ok += sc[0]; } });
+  tot = CW.words.length + new Set(Object.values(D.code)).size + SECT.reduce((a, s) => a + s.items.reduce((b, it) => b + it.a.length, 0), 0) + D.mc.length;
+  tot -= D.meta.given.length + (26 - new Set(D.meta.msg.replace(/[^A-Z]/g, "")).size);
+  $("pbar").style.width = Math.min(100, ok / tot * 100) + "%"; $("ptxt").textContent = `已答對 ${ok} / ${tot}`;
+}
+if (!TEACHER) $("teach").remove(); else $("teach").onclick = e => { const on = document.body.classList.toggle("teach"); e.currentTarget.setAttribute("aria-pressed", on); mcPaint(); };
+$("reset").onclick = e => { const b = e.currentTarget; if (b.dataset.sure) { S = {}; save(); location.reload(); } else { b.dataset.sure = 1; b.textContent = "再按一次確認"; setTimeout(() => { delete b.dataset.sure; b.textContent = "清除紀錄"; }, 3000); } };
+$("copy").onclick = async () => {
+  const out = []; SECT.forEach(s => s.items.forEach((it, i) => it.a.forEach((_, k) => { const v = S[`${s.key}-${i}-${k}`]; if (v) out.push(`${s.key} ${i + 1}: ${v}`); })));
+  D.mc.forEach((m, i) => { if (S["mc" + i] != null) out.push(`MC ${i + 1}: ${"ABCD"[S["mc" + i]]}`); });
+  Object.keys(S).filter(k => /-t\d+$/.test(k) && S[k]).forEach(k => out.push(`${k}: ${S[k]}`)); if (S.gept) out.push("GEPT: " + S.gept);
+  try { await navigator.clipboard.writeText("Lesson 9 Language Arts Pack\n" + out.join("\n")); toast("已複製，可以貼給老師"); } catch (err) { toast("無法複製，請手動選取"); }
+};
+// restore checks
+SECT.forEach(s => { if (S["score-" + s.key]) checkSection(s.key, true); });
+mcPaint(); if (S["score-cw"]) checkCW(); if (S["score-cr"]) $("crchk").click(); prog();
+const PAGE_NAME = "Lesson 9 Language Arts Pack";
+function SUBMIT_DATA() {
+  const lab = { cw: "Crossword", cr: "Decode", set1: "2A-1", set2: "2A-2", fam: "2B", col: "2C", phr: "2D", clz: "2E", gept: "Part 4" };
+  const name = k => lab[k] || (/^p\d/.test(k) ? "句型" + (+k[1] + 1) + (k.includes("q") ? "-" + (+k.split("q")[1] + 1) : "") : k);
+  const parts = []; let f1 = 0, ftot = 0;
+  ["cw", "cr", ...SECT.map(x => x.key)].forEach(k => { const fs = S["first-" + k], sc = S["score-" + k];
+    if (k === "cw" || k === "cr") { if (sc) parts.push(`${name(k)} ${sc[0]}/${sc[1]}${(S.rev || {})[k] ? "(按過顯示答案)" : ""}`); else parts.push(`${name(k)} 未作答`); return; }
+    if (fs) { f1 += fs[0]; ftot += fs[1]; parts.push(`${name(k)} ${fs[0]}/${fs[1]}${fs[2] ? "(先看答案)" : ""}`); } else parts.push(`${name(k)} 未檢查`); });
+  let mcf = 0, mcn = 0; D.mc.forEach((m, i) => { if (S["mcf" + i] != null) { mcn++; if (S["mcf" + i] === m[2]) mcf++; } });
+  parts.push(`2F 第一次就選對 ${mcf}/${D.mc.length}${mcn < D.mc.length ? `（${D.mc.length - mcn} 題未作答）` : ""}`);
+  if (S.self != null) parts.push("GEPT 自評 " + S.self + "/5");
+  const rev = Object.keys(S.rev || {}).map(name);
+  const mins = Math.round((Date.now() - (S.t0 || Date.now())) / 60000);
+  const head = `首次檢查得分 ${f1 + mcf}/${ftot + D.mc.length}｜看過答案：${rev.length ? rev.join("、") : "無"}｜從開始到繳交約 ${mins} 分鐘`;
+  const ans = []; SECT.forEach(x => x.items.forEach((it, i) => { const v = it.a.map((_, k) => S[`${x.key}-${i}-${k}`] || "").join(" | "); if (v.replace(/[ |]/g, "")) ans.push(`${x.key}${i + 1}: ${v}`); }));
+  D.mc.forEach((m, i) => { if (S["mcf" + i] != null) ans.push(`MC${i + 1}: ${"ABCD"[S["mcf" + i]]}${S["mc" + i] !== S["mcf" + i] ? "→" + "ABCD"[S["mc" + i]] : ""}`); });
+  const tx = k => { const pre = S["pre-" + k], now = S[k] || ""; if (pre == null) return now; if (!pre.trim()) return now + "【看答案後才作答】"; return pre === now ? now : pre + "【看答案後改為】" + now; };
+  Object.keys(S).filter(k => (/-t\d+$/.test(k) || k === "gept") && S[k]).forEach(k => ans.push(`${k}: ${tx(k)}`));
+  return { score: head + "\n" + parts.join("; "), answers: ans.join("\n") };
+}
+/* ---------- submit to teacher's Google Sheet (Apps Script web app) ---------- */
+{
+  const ENDPOINT = "https://script.google.com/macros/s/AKfycbyrVQ945l_SQWevYT6ndat7crWPbRFoC6-VYcfCdYf9D_LnHTxkDRAF-pAuVJ9UF2Zn/exec"; // https://script.google.com/macros/s/.../exec
+  const ready = /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(ENDPOINT);
+  const f = ["sClass", "sNo", "sName"];
+  try { const who = JSON.parse(localStorage.getItem("student-info") || "{}"); f.forEach(k => { if (who[k]) document.getElementById(k).value = who[k]; }); } catch (e) {}
+  function build() {
+    const who = {}; f.forEach(k => who[k] = document.getElementById(k).value.trim());
+    try { localStorage.setItem("student-info", JSON.stringify(who)); } catch (e) {}
+    const { score, answers } = SUBMIT_DATA();
+    document.getElementById("sPrev").textContent = `${PAGE_NAME}\n${score}\n\n${answers}`;
+    const go = document.getElementById("sGo"), msg = document.getElementById("sMsg");
+    if (!ready) { go.setAttribute("aria-disabled", "true"); msg.textContent = "老師尚未設定繳交連結。"; return; }
+    if (!who.sClass || !who.sNo || !who.sName) { go.setAttribute("aria-disabled", "true"); msg.textContent = "請先填寫班級、座號、姓名。"; return; }
+    const u = new URL(ENDPOINT);
+    u.searchParams.set("cls", who.sClass); u.searchParams.set("no", who.sNo); u.searchParams.set("name", who.sName);
+    u.searchParams.set("score", score); u.searchParams.set("page", PAGE_NAME); u.searchParams.set("ans", answers.slice(0, 3500));
+    go.href = u.toString(); go.removeAttribute("aria-disabled"); msg.textContent = "";
+  }
+  f.forEach(k => { const el = document.getElementById(k); el.addEventListener("input", build); el.addEventListener("change", build); });
+  ["focus", "mouseenter", "touchstart"].forEach(ev => document.getElementById("sGo").addEventListener(ev, build, { passive: true }));
+  build(); setInterval(build, 4000);
+}
+}
+</script>
+</body>
+</html>
